@@ -102,7 +102,7 @@ export default function Blog() {
       "name": "Nutrition with Teagan",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://nutritionwithteagan.com/logo.webp"
+        "url": "https://nutritionwithteagan.co.uk/logo.webp"
       }
     },
     "blogPost": articles.map(art => ({

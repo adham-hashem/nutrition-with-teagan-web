@@ -86,23 +86,21 @@ export default async function handler(req: any, res: any) {
     }
 
     // 4. Create Stripe Checkout Session
-    // Use the request host to determine the base URL for redirects
-    const forwardedHost = req.headers['x-forwarded-host'];
-    const host = forwardedHost || req.headers.host || 'nutritionwithteagan.com';
+    const production = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production' && !process.env.VERCEL_ENV;
+    const siteOrigin = 'https://nutritionwithteagan.co.uk';
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
     const protocol = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-    const baseUrl = process.env.VERCEL_ENV === 'production'
-      ? 'https://www.nutritionwithteagan.com'
-      : `${protocol}://${host}`;
+    const baseUrl = production || !host ? siteOrigin : `${protocol}://${host}`;
 
-    console.log('[Stripe Session] Base URL:', baseUrl, '(VERCEL_ENV:', process.env.VERCEL_ENV, ')');
-
-    const successUrl = process.env.STRIPE_SUCCESS_URL 
-      ? process.env.STRIPE_SUCCESS_URL.replace('{CHECKOUT_SESSION_ID}', '{CHECKOUT_SESSION_ID}')
-      : `${baseUrl}/booking/status?booking_id=${booking.id}&status=success&session_id={CHECKOUT_SESSION_ID}`;
-
-    const cancelUrl = process.env.STRIPE_CANCEL_URL
-      ? process.env.STRIPE_CANCEL_URL.replace('{CHECKOUT_SESSION_ID}', '{CHECKOUT_SESSION_ID}')
-      : `${baseUrl}/booking/status?booking_id=${booking.id}&status=cancel`;
+    const checkoutUrl = (override: string | undefined, fallback: string) => {
+      if (!override) return baseUrl + fallback;
+      if (!production) return override;
+      const url = new URL(override, siteOrigin);
+      return siteOrigin + url.pathname + url.search + url.hash;
+    };
+    const statusPath = `/booking/status?booking_id=${booking.id}`;
+    const successUrl = checkoutUrl(process.env.STRIPE_SUCCESS_URL, statusPath + '&status=success&session_id={CHECKOUT_SESSION_ID}');
+    const cancelUrl = checkoutUrl(process.env.STRIPE_CANCEL_URL, statusPath + '&status=cancel');
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],

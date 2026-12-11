@@ -73,7 +73,7 @@ export default function Contact() {
           "@type": "ContactPage",
           "name": "Contact Nutrition with Teagan",
           "description": "Get in touch with Teagan for general inquiries, support, or consultation booking.",
-          "url": "https://nutritionwithteagan.com/contact"
+          "url": "https://nutritionwithteagan.co.uk/contact"
         }}
       />
       {/* Header */}

@@ -174,7 +174,7 @@ export default function Services() {
           "provider": {
             "@type": "HealthAndBeautyBusiness",
             "name": "Nutrition with Teagan",
-            "url": "https://nutritionwithteagan.com"
+            "url": "https://nutritionwithteagan.co.uk"
           },
           "description": "Evidence-based, personalised nutrition consultations to support hormone health, gut health, skin conditions, and overall metabolic wellness.",
           "areaServed": "Online"

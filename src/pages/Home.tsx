@@ -174,10 +174,10 @@ export default function Home() {
           "@type": "HealthAndBeautyBusiness",
           "name": "Nutrition with Teagan",
           "description": "Naturopathic nutritionist supporting women through evidence-based nutrition for hormone health, gut health, skin concerns, and metabolic wellness.",
-          "url": "https://nutritionwithteagan.com",
-          "logo": "https://nutritionwithteagan.com/logo.webp",
+          "url": "https://nutritionwithteagan.co.uk",
+          "logo": "https://nutritionwithteagan.co.uk/logo.webp",
           "priceRange": "$$",
-          "image": "https://nutritionwithteagan.com/girl image.webp",
+          "image": "https://nutritionwithteagan.co.uk/girl image.webp",
           "serviceType": [
             "Naturopathic Nutrition",
             "Hormone Health",

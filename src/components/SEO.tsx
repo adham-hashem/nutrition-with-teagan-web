@@ -52,19 +52,22 @@ export default function SEO({
     }
 
     // 4. Canonical Link
-    const currentUrl = canonical || window.location.href;
+    const siteOrigin = 'https://nutritionwithteagan.co.uk';
+    const canonicalUrl = new URL(siteOrigin);
+    canonicalUrl.pathname = canonical ? new URL(canonical, siteOrigin).pathname : window.location.pathname;
+    const currentUrl = canonicalUrl.href;
     updateLinkTag('canonical', currentUrl);
 
     // 5. Open Graph Tags
     updateMetaTag('property', 'og:title', title);
     updateMetaTag('property', 'og:description', description);
     updateMetaTag('property', 'og:url', currentUrl);
-    updateMetaTag('property', 'og:image', ogImage.startsWith('http') ? ogImage : `${window.location.origin}${ogImage}`);
+    updateMetaTag('property', 'og:image', ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`);
 
     // 6. Twitter Tags
     updateMetaTag('name', 'twitter:title', title);
     updateMetaTag('name', 'twitter:description', description);
-    updateMetaTag('name', 'twitter:image', ogImage.startsWith('http') ? ogImage : `${window.location.origin}${ogImage}`);
+    updateMetaTag('name', 'twitter:image', ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`);
 
     // 7. Schema.org JSON-LD (dynamic injection)
     let schemaScript = document.getElementById('dynamic-schema') as HTMLScriptElement | null;
