@@ -12,6 +12,7 @@ interface Service {
   description: string | null;
   duration_minutes: number;
   price_pence: number;
+  payment_type: 'paid' | 'free';
   tag: string | null;
   tag_color: string;
   image_url: string | null;
@@ -350,7 +351,7 @@ export default function Booking() {
       discount = appliedDiscount.discount_value * 100;
     }
 
-    discount = Math.min(discount, totalPrice);
+    discount = Math.min(Math.round(discount), totalPrice);
     return { discount, finalPrice: totalPrice - discount };
   };
 
@@ -462,7 +463,7 @@ export default function Booking() {
         payment_status: 'pending',
         notes: form.notes || null,
         consultation_type: selectedType,
-        discount_code: appliedDiscount?.code || null,
+        discount_code: selectedServiceData.payment_type === 'free' ? null : appliedDiscount?.code || null,
         discount_amount: Math.round(discount),
         original_price: totalPrice,
         final_price: Math.round(finalPrice),
@@ -483,8 +484,8 @@ export default function Booking() {
         setSubmitError(`Failed to submit booking: ${errMsg}. Please try again.`);
         setSubmitting(false);
       } else {
-        // Redirect to booking status/payment page
-        navigate(`/booking/status?booking_id=${data.id}&action=pay`);
+        const action = !selectedProgramme && selectedServiceData.payment_type === 'free' ? 'confirm' : 'pay';
+        navigate(`/booking/status?booking_id=${data.id}&action=${action}`);
       }
     } catch (err: any) {
       console.error('Booking submission error:', err);
@@ -1001,7 +1002,7 @@ export default function Booking() {
                         </>
                       ) : (
                         <>
-                          Confirm Booking Request
+                          {selectedServiceData?.payment_type === 'free' ? 'Confirm Booking' : 'Confirm Booking Request'}
                           <CheckCircle2 size={18} />
                         </>
                       )}

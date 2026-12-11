@@ -1,4 +1,5 @@
 import Stripe from 'stripe';
+import { sendBookingConfirmation } from '../src/lib/booking-confirmation';
 import { createClient } from '@supabase/supabase-js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
@@ -148,6 +149,13 @@ export default async function handler(req: any, res: any) {
         return res.status(200).json({ received: true, alreadyProcessed: true });
       }
 
+      if (booking.status !== 'pending_payment' || booking.payment_status !== 'pending' ||
+          booking.stripe_session_id !== stripeSessionId || session.payment_status !== 'paid' ||
+          session.currency !== 'gbp' || session.amount_total !== (booking.final_price ?? booking.original_price)) {
+        console.error('[Stripe Webhook] Payment does not match the pending reservation', booking.id);
+        return res.status(200).json({ received: true });
+      }
+
       // 2. Update booking status
       const { data: updatedBooking, error: updateError } = await supabase
         .from('bookings')
@@ -157,9 +165,12 @@ export default async function handler(req: any, res: any) {
           updated_at: new Date().toISOString()
         })
         .eq('id', booking.id)
+        .eq('status', 'pending_payment')
+        .eq('payment_status', 'pending')
         .select('*')
-        .single();
+        .maybeSingle();
 
+      if (!updateError && !updatedBooking) return res.status(200).json({ received: true });
       if (updateError || !updatedBooking) {
         console.error('[Stripe Webhook] Error updating booking:', updateError);
         return res.status(500).json({ message: 'Failed to update booking status' });
@@ -186,6 +197,9 @@ export default async function handler(req: any, res: any) {
           .single();
         if (service) serviceTitle = service.title;
       }
+
+      await sendBookingConfirmation(updatedBooking, programmeTitle || serviceTitle,
+        `Paid ${formatPrice(session.amount_total ?? 0)}`);
 
       // 4. Construct and send Telegram notification
       const clientName = escapeHtml(updatedBooking.client_name);

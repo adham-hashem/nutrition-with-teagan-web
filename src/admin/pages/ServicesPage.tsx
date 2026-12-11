@@ -20,6 +20,7 @@ interface Service {
   description: string | null;
   duration_minutes: number;
   price_pence: number;
+  payment_type: 'paid' | 'free';
   tag: string | null;
   tag_color: string;
   image_url: string | null;
@@ -45,6 +46,7 @@ const defaultService: Omit<Service, 'id' | 'created_at' | 'updated_at'> = {
   description: '',
   duration_minutes: 60,
   price_pence: 10000,
+  payment_type: 'paid',
   tag: '',
   tag_color: '#7F9473',
   image_url: '',
@@ -103,6 +105,10 @@ export default function ServicesPage() {
 
   async function handleSave() {
     if (!selectedService || !selectedService.title) return;
+    if (selectedService.payment_type === 'paid' && selectedService.price_pence <= 0) {
+      alert('Enter a price greater than £0 for a paid consultation.');
+      return;
+    }
     setSaving(true);
 
     try {
@@ -111,7 +117,8 @@ export default function ServicesPage() {
         subtitle: selectedService.subtitle,
         description: selectedService.description,
         duration_minutes: selectedService.duration_minutes,
-        price_pence: selectedService.price_pence,
+        price_pence: selectedService.payment_type === 'free' ? 0 : selectedService.price_pence,
+        payment_type: selectedService.payment_type,
         tag: selectedService.tag,
         tag_color: selectedService.tag_color,
         image_url: selectedService.image_url,
@@ -294,7 +301,7 @@ export default function ServicesPage() {
                     {service.duration_minutes} min
                   </span>
                   <span className="font-playfair text-lg font-bold text-sage-dark">
-                    {formatGBP(service.price_pence)}
+                    {service.payment_type === 'free' ? 'Free · £0.00' : `Paid · ${formatGBP(service.price_pence)}`}
                   </span>
                 </div>
 
@@ -354,7 +361,7 @@ export default function ServicesPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <label className="block font-montserrat text-xs font-bold uppercase tracking-wider text-text-body mb-2">
-                    Title *
+                    Consultation Name *
                   </label>
                   <input
                     type="text"
@@ -397,7 +404,7 @@ export default function ServicesPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block font-montserrat text-xs font-bold uppercase tracking-wider text-text-body mb-2">
                     Duration (minutes)
@@ -414,23 +421,41 @@ export default function ServicesPage() {
                   />
                 </div>
                 <div>
+                  <label htmlFor="payment-type" className="block font-montserrat text-xs font-bold uppercase tracking-wider text-text-body mb-2">
+                    Consultation Type
+                  </label>
+                  <select
+                    id="payment-type"
+                    value={selectedService.payment_type}
+                    onChange={(e) => {
+                      const paymentType = e.target.value as Service['payment_type'];
+                      setSelectedService({ ...selectedService, payment_type: paymentType, price_pence: paymentType === 'free' ? 0 : selectedService.price_pence });
+                    }}
+                    className="w-full px-4 py-2.5 rounded-xl border-2 border-sage/30 font-montserrat text-sm"
+                  >
+                    <option value="paid">Paid</option>
+                    <option value="free">Free</option>
+                  </select>
+                </div>
+                <div>
                   <label className="block font-montserrat text-xs font-bold uppercase tracking-wider text-text-body mb-2">
                     Price (£)
                   </label>
                   <input
                     type="number"
-                    value={selectedService.price_pence / 100}
+                    value={selectedService.payment_type === 'free' ? '0.00' : selectedService.price_pence / 100}
+                    disabled={selectedService.payment_type === 'free'}
                     onChange={(e) =>
                       setSelectedService({ ...selectedService, price_pence: Math.round((parseFloat(e.target.value) || 0) * 100) })
                     }
-                    min={0}
-                    step={1}
+                    min={0.01}
+                    step={0.01}
                     className="w-full px-4 py-2.5 rounded-xl border-2 border-sage/30 font-montserrat text-sm focus:border-sage-dark focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block font-montserrat text-xs font-bold uppercase tracking-wider text-text-body mb-2">
-                    Consultation Type
+                    Consultation Format
                   </label>
                   <select
                     value={selectedService.consultation_type}

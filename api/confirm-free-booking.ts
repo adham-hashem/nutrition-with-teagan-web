@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { sendBookingConfirmation } from '../src/lib/booking-confirmation';
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL || '',
@@ -33,7 +34,7 @@ export default async function handler(req: any, res: any) {
     if (bookingError || !booking) {
       return res.status(404).json({ message: 'Booking not found' });
     }
-    if (booking.status === 'confirmed' && booking.payment_status === 'paid' && booking.final_price === 0) {
+    if (booking.status === 'confirmed' && ['not_required', 'paid'].includes(booking.payment_status) && booking.final_price === 0) {
       return res.status(200).json({ confirmed: true });
     }
     if (booking.status !== 'pending_payment' || booking.payment_status !== 'pending') {
@@ -48,20 +49,21 @@ export default async function handler(req: any, res: any) {
 
     const { data: service, error: serviceError } = await supabase
       .from('services')
-      .select('title, price_pence, is_active')
+      .select('title, price_pence, payment_type, is_active')
       .eq('id', booking.service_id)
       .single();
 
-    if (serviceError || !service || !service.is_active || service.price_pence !== 0) {
+    if (serviceError || !service || !service.is_active || service.payment_type !== 'free' || service.price_pence !== 0) {
       return res.status(400).json({ message: 'This service is not available as a free booking' });
     }
 
     const { data: confirmed, error: updateError } = await supabase
       .from('bookings')
-      .update({ status: 'confirmed', payment_status: 'paid', updated_at: new Date().toISOString() })
+      .update({ status: 'confirmed', payment_status: 'not_required', updated_at: new Date().toISOString() })
       .eq('id', bookingId)
       .eq('status', 'pending_payment')
       .eq('payment_status', 'pending')
+      .is('stripe_session_id', null)
       .select('id')
       .maybeSingle();
 
@@ -72,6 +74,8 @@ export default async function handler(req: any, res: any) {
     if (!confirmed) {
       return res.status(409).json({ message: 'This booking was already updated. Please refresh the page.' });
     }
+
+    await sendBookingConfirmation(booking, service.title, 'Payment not required');
 
     const token = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;

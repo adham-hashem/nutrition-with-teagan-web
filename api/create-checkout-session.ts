@@ -46,9 +46,13 @@ export default async function handler(req: any, res: any) {
     console.log('[Stripe Session] Booking fetched:', { id: booking.id, status: booking.status, final_price: booking.final_price, original_price: booking.original_price });
 
     // 2. Validate status is pending_payment
-    if (booking.status !== 'pending_payment') {
+    if (booking.status !== 'pending_payment' || booking.payment_status !== 'pending') {
       // If already confirmed or cancelled, do not allow payment retry
       return res.status(400).json({ message: `Booking status is ${booking.status}, cannot initiate payment` });
+    }
+
+    if (booking.booking_type === 'programme' ? !booking.programme_id : !booking.service_id) {
+      return res.status(400).json({ message: 'This booking has an invalid consultation or programme reference.' });
     }
 
     // 3. Determine description and name for line items
@@ -68,20 +72,22 @@ export default async function handler(req: any, res: any) {
       if (booking.service_id) {
         const { data: service } = await supabase
           .from('services')
-          .select('title')
+          .select('title, payment_type, price_pence, is_active')
           .eq('id', booking.service_id)
           .single();
-        if (service) {
-          lineItemName = service.title;
+        if (!service || !service.is_active || service.payment_type !== 'paid' ||
+            service.price_pence <= 0 || service.price_pence !== booking.original_price) {
+          return res.status(409).json({ message: 'The consultation price or availability has changed. Please book again.' });
         }
+        lineItemName = service.title;
       }
     }
 
     // Ensure final_price is valid (it is stored in pence, e.g. 18000 for £180)
-    // Fall back to original_price if final_price is missing (shouldn't happen but be safe)
-    const pricePence = booking.final_price || booking.original_price || 0;
+    // A zero total must never fall back to a full-price charge.
+    const pricePence = booking.final_price ?? booking.original_price ?? 0;
     console.log('[Stripe Session] Price in pence:', pricePence, '(final_price:', booking.final_price, ', original_price:', booking.original_price, ')');
-    if (pricePence <= 0) {
+    if (!Number.isSafeInteger(pricePence) || pricePence <= 0 || pricePence > booking.original_price) {
       return res.status(400).json({ message: `Invalid booking price: final_price=${booking.final_price}, original_price=${booking.original_price}` });
     }
 
@@ -102,10 +108,23 @@ export default async function handler(req: any, res: any) {
     const successUrl = checkoutUrl(process.env.STRIPE_SUCCESS_URL, statusPath + '&status=success&session_id={CHECKOUT_SESSION_ID}');
     const cancelUrl = checkoutUrl(process.env.STRIPE_CANCEL_URL, statusPath + '&status=cancel');
 
+    if (booking.stripe_session_id) {
+      const existingSession = await stripe.checkout.sessions.retrieve(booking.stripe_session_id);
+      if (existingSession.status === 'open' && existingSession.url) {
+        return res.status(200).json({ url: existingSession.url });
+      }
+      return res.status(409).json({ message: 'This checkout is no longer open. Check your booking status or choose a new appointment.' });
+    }
+
+    const expiresAt = Math.floor(new Date(booking.created_at).getTime() / 1000) + 45 * 60;
+    if (expiresAt - Math.floor(Date.now() / 1000) <= 30 * 60) {
+      return res.status(409).json({ message: 'This reservation is too old to start a new checkout. Please choose a new appointment.' });
+    }
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       customer_email: booking.client_email,
-      expires_at: Math.floor(Date.now() / 1000) + 40 * 60, // Expire session in 40 minutes (Stripe min is 30 mins)
+      expires_at: expiresAt,
       line_items: [
         {
           price_data: {
@@ -125,7 +144,7 @@ export default async function handler(req: any, res: any) {
       },
       success_url: successUrl,
       cancel_url: cancelUrl,
-    });
+    }, { idempotencyKey: `checkout/${booking.id}` });
 
     // 5. Update booking with stripe_session_id
     const { error: updateError } = await supabase

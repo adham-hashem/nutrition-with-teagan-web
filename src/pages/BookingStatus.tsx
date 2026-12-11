@@ -21,6 +21,7 @@ interface BookingDetails {
   duration_minutes: number;
   status: string;
   payment_status: string;
+  programme_id: string | null;
   final_price: number;
   original_price: number;
   booking_type: string;
@@ -32,7 +33,6 @@ interface BookingDetails {
 export default function BookingStatus() {
   const params = new URLSearchParams(window.location.search);
   const bookingId = params.get('booking_id');
-  const urlStatus = params.get('status'); // 'success' or 'cancel'
 
   const [booking, setBooking] = useState<BookingDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -48,11 +48,18 @@ export default function BookingStatus() {
 
     async function fetchBooking() {
       try {
-        const { data, error: dbError } = await supabase
+        const readBooking = () => supabase
           .from('bookings')
           .select('*, services(title), programmes(title)')
           .eq('id', bookingId)
           .single();
+        let { data, error: dbError } = await readBooking();
+        if (params.get('status') === 'success') {
+          for (let attempt = 0; data?.status === 'pending_payment' && attempt < 8; attempt++) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            ({ data, error: dbError } = await readBooking());
+          }
+        }
 
         if (dbError || !data) {
           console.error('[BookingStatus] DB Error:', dbError);
@@ -62,7 +69,7 @@ export default function BookingStatus() {
           
           // Complete free bookings or redirect paid bookings to Stripe.
           const action = params.get('action');
-          if (action === 'pay' && data.status === 'pending_payment') {
+          if ((action === 'pay' || action === 'confirm') && data.status === 'pending_payment') {
             initiatePayment(data as BookingDetails);
           }
         }
@@ -78,7 +85,8 @@ export default function BookingStatus() {
   }, [bookingId]);
 
   async function initiatePayment(currentBooking: BookingDetails) {
-    const isFree = currentBooking.original_price === 0 && currentBooking.final_price === 0;
+    const isFree = params.get('action') === 'confirm' ||
+      (!currentBooking.programme_id && currentBooking.original_price === 0 && currentBooking.final_price === 0);
     setRedirecting(true);
     setError(null);
     try {
@@ -111,7 +119,7 @@ export default function BookingStatus() {
       }
 
       if (isFree && data.confirmed) {
-        setBooking({ ...currentBooking, status: 'confirmed', payment_status: 'paid' });
+        setBooking({ ...currentBooking, status: 'confirmed', payment_status: 'not_required' });
         return;
       }
 
@@ -186,7 +194,7 @@ export default function BookingStatus() {
   // Determine actual status state to show
   // If URL has status=success, OR database already says status=confirmed and payment=paid, show Success.
   // Else, show Cancel/Retry payment UI.
-  const isPaid = (booking.status === 'confirmed' && booking.payment_status === 'paid') || (urlStatus === 'success' && booking.final_price > 0);
+  const isPaid = booking.status === 'confirmed' && (booking.payment_status === 'paid' || booking.payment_status === 'not_required');
   const isFree = booking.original_price === 0 && booking.final_price === 0;
   const isCancelled = booking.status === 'cancelled';
 
@@ -204,7 +212,7 @@ export default function BookingStatus() {
               Thank you, <strong>{booking.client_name}</strong>. {isFree ? 'Your free appointment is confirmed.' : 'Your payment was successful and your appointment is locked in.'}
             </p>
             <p className="font-montserrat text-xs text-sage-dark font-medium mb-8">
-              {isFree ? `Your booking details are shown below for ${booking.client_email}.` : `A confirmation email and receipt have been sent to ${booking.client_email}.`}
+              Your booking details are shown below.
             </p>
 
             <div className="bg-white rounded-3xl p-8 shadow-soft text-left border border-sage/10 mb-8 transition-transform hover:scale-[1.01] duration-300">
