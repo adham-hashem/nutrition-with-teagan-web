@@ -74,7 +74,7 @@ export default function ServicesPage() {
       const { data, error } = await supabase
         .from('services')
         .select('*')
-        .order('display_order', { ascending: true });
+        .order('display_order', { ascending: true }).order('id');
 
       if (error) throw error;
       setServices((data as Service[]) || []);
@@ -91,7 +91,7 @@ export default function ServicesPage() {
       id: '',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-      display_order: services.length,
+      display_order: Math.max(0, ...services.map(service => service.display_order)) + 1,
     });
     setModalMode('create');
     setShowModal(true);
@@ -107,6 +107,10 @@ export default function ServicesPage() {
     if (!selectedService || !selectedService.title) return;
     if (selectedService.payment_type === 'paid' && selectedService.price_pence <= 0) {
       alert('Enter a price greater than £0 for a paid consultation.');
+      return;
+    }
+    if (!Number.isSafeInteger(selectedService.display_order) || selectedService.display_order < 0 || selectedService.display_order > 2147483647) {
+      alert('Enter a valid whole number for the display order.');
       return;
     }
     setSaving(true);
@@ -144,7 +148,10 @@ export default function ServicesPage() {
       fetchServices();
     } catch (error) {
       console.error('Error saving service:', error);
-      alert('Failed to save service');
+      const failure = error as { code?: string; message?: string };
+      alert(failure.code === 'PGRST204' && failure.message?.includes('payment_type')
+        ? 'The consultation payment migration is missing from the database. Apply it before saving.'
+        : `Could not save consultation: ${failure.message || 'Please try again.'}`);
     } finally {
       setSaving(false);
     }
@@ -298,7 +305,7 @@ export default function ServicesPage() {
 
                 <div className="flex items-center gap-4 mb-4">
                   <span className="font-montserrat text-sm text-text-body">
-                    {service.duration_minutes} min
+                    {service.duration_minutes} min · Order {service.display_order}
                   </span>
                   <span className="font-playfair text-lg font-bold text-sage-dark">
                     {service.payment_type === 'free' ? 'Free · £0.00' : `Paid · ${formatGBP(service.price_pence)}`}
@@ -472,6 +479,21 @@ export default function ServicesPage() {
                     <option value="hybrid">Hybrid</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="display-order" className="block font-montserrat text-xs font-bold uppercase tracking-wider text-text-body mb-2">
+                  Display Order (lowest first)
+                </label>
+                <input
+                  id="display-order"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={selectedService.display_order}
+                  onChange={(e) => setSelectedService({ ...selectedService, display_order: Number(e.target.value) })}
+                  className="w-full px-4 py-2.5 rounded-xl border-2 border-sage/30 font-montserrat text-sm focus:border-sage-dark focus:outline-none"
+                />
               </div>
 
               <div>

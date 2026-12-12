@@ -19,6 +19,26 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ message: 'Method Not Allowed' });
   }
 
+  if (req.body?.details) {
+    try {
+      const { data: booking, error } = await supabase.rpc('book_free_consultation', { details: req.body.details }).single();
+      if (error || !booking) {
+        if (error?.code === 'P0001') return res.status(409).json({ message: error.message });
+        if (error?.code === '22P02' || error?.code === '22007') {
+          return res.status(400).json({ message: 'Please check the consultation and appointment date.' });
+        }
+        console.error('[Free Booking] Reservation failed:', error);
+        return res.status(500).json({ message: 'Could not book this consultation. Please try again.' });
+      }
+      const { data: service } = await supabase.from('services').select('title').eq('id', booking.service_id).maybeSingle();
+      await notifyFreeBooking(booking, service?.title || 'Nutrition Consultation');
+      return res.status(200).json({ confirmed: true, bookingId: booking.id });
+    } catch (error) {
+      console.error('[Free Booking] Reservation failed:', error);
+      return res.status(500).json({ message: 'Could not book this consultation. Please try again.' });
+    }
+  }
+
   const bookingId = req.body?.bookingId;
   if (typeof bookingId !== 'string' || !/^[0-9a-f-]{36}$/i.test(bookingId)) {
     return res.status(400).json({ message: 'Invalid booking reference' });
@@ -75,7 +95,16 @@ export default async function handler(req: any, res: any) {
       return res.status(409).json({ message: 'This booking was already updated. Please refresh the page.' });
     }
 
-    await sendBookingConfirmation(booking, service.title, 'Payment not required');
+    await notifyFreeBooking(booking, service.title);
+    return res.status(200).json({ confirmed: true });
+  } catch (error) {
+    console.error('[Free Booking] Unexpected error:', error);
+    return res.status(500).json({ message: 'Could not confirm this booking' });
+  }
+}
+
+async function notifyFreeBooking(booking: any, title: string) {
+    await sendBookingConfirmation(booking, title, 'Payment not required');
 
     const token = process.env.TELEGRAM_BOT_TOKEN;
     const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
@@ -84,7 +113,7 @@ export default async function handler(req: any, res: any) {
         `👤 <b>Client:</b> ${escapeHtml(booking.client_name)}\n` +
         `✉️ <b>Email:</b> ${escapeHtml(booking.client_email)}\n` +
         `📞 <b>Phone:</b> ${escapeHtml(booking.client_phone) || 'Not Provided'}\n` +
-        `✨ <b>Service:</b> ${escapeHtml(service.title)}\n` +
+        `✨ <b>Service:</b> ${escapeHtml(title)}\n` +
         `📅 <b>Date/Time:</b> ${new Date(booking.scheduled_at).toLocaleString('en-GB', { timeZone: 'Europe/London' })} (UK Time)\n` +
         `⏳ <b>Duration:</b> ${booking.duration_minutes} mins\n` +
         `🎯 <b>Main Health Concern:</b> ${escapeHtml(booking.main_concern)}`;
@@ -93,16 +122,11 @@ export default async function handler(req: any, res: any) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ chat_id: chatId, text: message, parse_mode: 'HTML' }),
+          signal: AbortSignal.timeout(5000),
         });
         if (!response.ok) console.error('[Free Booking] Telegram notification failed:', response.status);
       } catch (error) {
         console.error('[Free Booking] Telegram notification failed:', error);
       }
     }
-
-    return res.status(200).json({ confirmed: true });
-  } catch (error) {
-    console.error('[Free Booking] Unexpected error:', error);
-    return res.status(500).json({ message: 'Could not confirm this booking' });
-  }
 }

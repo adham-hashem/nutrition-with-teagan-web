@@ -200,7 +200,7 @@ export default function Footer() {
               <WhatsappIcon size={17} />
             </a>
             <a 
-              href="https://wa.me/201027548602" 
+              href="https://wa.me/201101733491"
               target="_blank" 
               rel="noopener noreferrer" 
               className="text-text-body hover:text-[#25D366] hover:scale-115 transition-all duration-300 flex items-center"

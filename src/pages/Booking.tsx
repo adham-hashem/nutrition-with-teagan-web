@@ -143,7 +143,7 @@ export default function Booking() {
     setLoading(true);
     try {
       const [servicesData, programmesData] = await Promise.all([
-        supabase.from('services').select('*').eq('is_active', true).order('display_order'),
+        supabase.from('services').select('*').eq('is_active', true).order('display_order').order('id'),
         supabase.from('programmes').select('*').eq('is_active', true).order('display_order'),
       ]);
 
@@ -472,6 +472,19 @@ export default function Booking() {
         medications: form.medications || null,
       };
 
+      if (!selectedProgramme && selectedServiceData.payment_type === 'free') {
+        if (totalPrice !== 0) throw new Error('The consultation price has changed. Please reload and try again.');
+        const response = await fetch('/api/confirm-free-booking', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ details: bookingData }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.confirmed) throw new Error(result.message || 'Could not confirm this booking.');
+        navigate(`/booking/status?booking_id=${result.bookingId}`);
+        return;
+      }
+
       const { data, error } = await supabase
         .from('bookings')
         .insert(bookingData)
@@ -484,8 +497,7 @@ export default function Booking() {
         setSubmitError(`Failed to submit booking: ${errMsg}. Please try again.`);
         setSubmitting(false);
       } else {
-        const action = !selectedProgramme && selectedServiceData.payment_type === 'free' ? 'confirm' : 'pay';
-        navigate(`/booking/status?booking_id=${data.id}&action=${action}`);
+        navigate(`/booking/status?booking_id=${data.id}&action=pay`);
       }
     } catch (err: any) {
       console.error('Booking submission error:', err);
