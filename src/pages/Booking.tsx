@@ -1,3 +1,4 @@
+import { usePageContent } from '../lib/content';
 import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, CheckCircle2, Clock, Video, Calendar, Tag, Loader2, X, MapPin, Users } from 'lucide-react';
 import SEO from '../components/SEO';
@@ -76,6 +77,8 @@ const formatPrice = (pence: number) => {
 };
 
 export default function Booking() {
+  const { copy } = usePageContent('Booking');
+
   const { navigate } = useRouter();
   // Dynamic consultation data
   const [services, setServices] = useState<Service[]>([]);
@@ -148,7 +151,7 @@ export default function Booking() {
       ]);
 
       if (servicesData.data) {
-        setServices(servicesData.data as Service[]);
+        setServices(servicesData.data.map(service => ({ ...service, payment_type: service.payment_type ?? (service.price_pence === 0 ? 'free' : 'paid') })));
       }
 
       if (programmesData.data) {
@@ -516,7 +519,7 @@ export default function Booking() {
       <div className="pt-28 lg:pt-36 min-h-screen flex items-center justify-center" style={{ background: '#FAF8F3' }}>
         <div className="text-center">
           <Loader2 className="w-10 h-10 animate-spin text-sage-dark mx-auto mb-4" />
-          <p className="font-montserrat text-sm text-text-body">Loading available services...</p>
+          <p className="font-montserrat text-sm text-text-body">{copy("Intro p 1")}</p>
         </div>
       </div>
     );
@@ -528,12 +531,12 @@ export default function Booking() {
       <div className="pt-28 lg:pt-36 min-h-screen flex items-center justify-center px-6" style={{ background: '#FAF8F3' }}>
         <div className="max-w-lg w-full text-center">
           <Calendar className="w-16 h-16 text-sage mx-auto mb-6 opacity-30" />
-          <h1 className="font-playfair text-2xl font-bold text-text-heading mb-3">No Services Available</h1>
+          <h1 className="font-playfair text-2xl font-bold text-text-heading mb-3">{copy("Intro h1 2")}</h1>
           <p className="font-montserrat text-sm text-text-body mb-6">
-            Booking is currently unavailable. Please check back soon or contact us directly.
+            {copy("Intro p 3")}
           </p>
           <Link to="/contact" className="btn-primary">
-            Contact Us
+            {copy("Intro Link 4")}
           </Link>
         </div>
       </div>
@@ -551,10 +554,10 @@ export default function Booking() {
       />
       {/* Header */}
       <section className="py-12 px-6 text-center">
-        <p className="section-tag">Book a Consultation</p>
+        <p className="section-tag">{copy("Section 1 p 1")}</p>
         <h1 className="section-title mb-3">
-          Begin Your Healing<br />
-          <em className="not-italic text-sage">Journey</em>
+          {copy("Section 1 h1 2")}<br />
+          <em className="not-italic text-sage">{copy("Section 1 em 3")}</em>
         </h1>
       </section>
 
@@ -573,7 +576,7 @@ export default function Booking() {
             ))}
           </div>
           <p className="font-montserrat text-xs text-text-light mt-3 text-center">
-            Step {step} of {totalSteps}
+            {copy("Section 1 p 4")} {step} {copy("Section 1 p 5")} {totalSteps}
           </p>
         </div>
       </div>
@@ -586,8 +589,8 @@ export default function Booking() {
             {step === 1 && (
               <ScrollReveal>
                 <div className="p-5 sm:p-9">
-                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">Choose Consultation Type</h2>
-                  <p className="font-montserrat text-sm text-text-body mb-8">Select how you'd like to work with Teagan. Each consultation includes personalised nutrition guidance.</p>
+                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">{copy("Section 1 h2 6")}</h2>
+                  <p className="font-montserrat text-sm text-text-body mb-8">{copy("Section 1 p 7")}</p>
                   <div className="space-y-4">
                     {services.map((service) => {
                       const price = service.price_pence;
@@ -596,7 +599,12 @@ export default function Booking() {
                       return (
                         <button
                           key={service.id}
-                          onClick={() => setSelectedService(service.id)}
+                          onClick={() => {
+                            setSelectedService(service.id);
+                            setSelectedType(service.consultation_type);
+                            setAppliedDiscount(null);
+                            setDiscountCode('');
+                          }}
                           className={`w-full text-left rounded-2xl border-2 p-4 sm:p-5 transition-all duration-300 ${
                             isSelected
                               ? 'border-sage-dark bg-sage/5'
@@ -622,7 +630,7 @@ export default function Booking() {
                               <p className="font-montserrat text-sm text-text-body mb-2">{service.description}</p>
                               <div className="flex items-center gap-4 flex-wrap">
                                 <span className="flex items-center gap-1.5 font-montserrat text-xs text-text-body">
-                                  <Clock size={12} /> {service.duration_minutes} min
+                                  <Clock size={12} /> {service.duration_minutes} {copy("Section 1 span 8")}
                                 </span>
                                 <span className={`flex items-center gap-1.5 font-montserrat text-xs ${
                                   service.consultation_type === 'online' ? 'text-lilac-dark' :
@@ -657,16 +665,16 @@ export default function Booking() {
               <ScrollReveal>
                 <div className="p-5 sm:p-9">
                   <div className="flex items-center justify-between mb-2">
-                    <h2 className="font-playfair text-2xl font-bold text-text-heading">Your Consultation</h2>
+                    <h2 className="font-playfair text-2xl font-bold text-text-heading">{copy("Section 1 h2 9")}</h2>
                   </div>
-                  <p className="font-montserrat text-sm text-text-body mb-8">Wellness programmes are coming soon. Continue with your initial or follow-up consultation.</p>
+                  <p className="font-montserrat text-sm text-text-body mb-8">{copy("Section 1 p 10")}</p>
 
                   {/* Discount Code Section */}
                   <div className="mt-8 pt-6 border-t border-sage/20">
                     <div className="flex items-center gap-2 mb-3">
                       <Tag size={14} className="text-sage-dark" />
                       <span className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body">
-                        Have a Promo Code?
+                        {copy("Section 1 span 11")}
                       </span>
                     </div>
                     {appliedDiscount ? (
@@ -694,7 +702,7 @@ export default function Booking() {
                           type="text"
                           value={discountCode}
                           onChange={(e) => { setDiscountCode(e.target.value.toUpperCase()); setDiscountError(''); }}
-                          placeholder="Enter promo code"
+                          placeholder={copy("Section 1 placeholder 12")}
                           className="flex-1 px-4 py-3 rounded-xl border-2 border-sage/30 font-montserrat text-sm uppercase tracking-wider focus:border-sage-dark focus:outline-none w-full"
                         />
                         <button
@@ -722,9 +730,9 @@ export default function Booking() {
             {step === 3 && (
               <ScrollReveal>
                 <div className="p-5 sm:p-9">
-                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">Select a Date</h2>
+                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">{copy("Section 1 h2 13")}</h2>
                   <p className="font-montserrat text-sm text-text-body mb-8">
-                    Choose your preferred appointment date. Only available working days are selectable.
+                    {copy("Section 1 p 14")}
                   </p>
 
                   {/* Calendar */}
@@ -784,7 +792,7 @@ export default function Booking() {
                   {selectedDay && (
                     <p className="font-montserrat text-sm text-sage-dark mt-4 flex items-center gap-2 font-medium">
                       <Calendar size={14} />
-                      {selectedDay} {MONTHS[calMonth]} {calYear} selected
+                      {selectedDay} {MONTHS[calMonth]} {calYear} {copy("Section 1 p 15")}
                     </p>
                   )}
                 </div>
@@ -795,18 +803,18 @@ export default function Booking() {
             {step === 4 && (
               <ScrollReveal>
                 <div className="p-5 sm:p-9">
-                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">Select a Time</h2>
+                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">{copy("Section 1 h2 16")}</h2>
                   <p className="font-montserrat text-sm text-text-body mb-2">
-                    Available times for {selectedDay} {MONTHS[calMonth]} {calYear} (GMT/BST)
+                    {copy("Section 1 p 17")} {selectedDay} {MONTHS[calMonth]} {calYear} {copy("Section 1 p 18")}
                   </p>
                   <p className="font-montserrat text-xs text-text-small mb-8">
-                    All times are in UK time. Already booked slots are not shown.
+                    {copy("Section 1 p 19")}
                   </p>
                   {availableTimes.length === 0 ? (
                     <div className="text-center py-8">
                       <Clock className="w-12 h-12 text-sage mx-auto mb-4 opacity-30" />
                       <p className="font-montserrat text-sm text-text-body">
-                        No available times for this date. Please select another day.
+                        {copy("Section 1 p 20")}
                       </p>
                     </div>
                   ) : (
@@ -834,67 +842,67 @@ export default function Booking() {
             {step === 5 && (
               <ScrollReveal>
                 <div className="p-5 sm:p-9">
-                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">Health Questionnaire</h2>
+                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">{copy("Section 1 h2 21")}</h2>
                   <p className="font-montserrat text-sm text-text-body mb-8">
-                    Help Teagan prepare for your consultation. Fields marked * are required.
+                    {copy("Section 1 p 22")}
                   </p>
                   <form className="space-y-5">
                     <div className="grid sm:grid-cols-2 gap-5">
                       <div>
-                        <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">Full Name *</label>
+                        <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">{copy("Section 1 label 23")}</label>
                         <input
                           type="text"
                           required
                           value={form.fullName}
                           onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                          placeholder="Your full name"
+                          placeholder={copy("Section 1 placeholder 24")}
                           className="w-full px-4 py-3.5 rounded-2xl border-2 border-sage/30 bg-cream-DEFAULT font-montserrat text-sm focus:border-sage-dark focus:outline-none transition"
                           style={{ background: '#FAF8F3' }}
                         />
                       </div>
                       <div>
-                        <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">Email *</label>
+                        <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">{copy("Section 1 label 25")}</label>
                         <input
                           type="email"
                           required
                           value={form.email}
                           onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          placeholder="hello@example.com"
+                          placeholder={copy("Section 1 placeholder 26")}
                           className="w-full px-4 py-3.5 rounded-2xl border-2 border-sage/30 bg-cream-DEFAULT font-montserrat text-sm focus:border-sage-dark focus:outline-none transition"
                           style={{ background: '#FAF8F3' }}
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">Phone Number</label>
+                      <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">{copy("Section 1 label 27")}</label>
                       <input
                         type="tel"
                         value={form.phone}
                         onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                        placeholder="+44 7XXX XXXXXX"
+                        placeholder={copy("Section 1 placeholder 28")}
                         className="w-full px-4 py-3.5 rounded-2xl border-2 border-sage/30 bg-cream-DEFAULT font-montserrat text-sm focus:border-sage-dark focus:outline-none transition text-left"
                         dir="ltr"
                         style={{ background: '#FAF8F3' }}
                       />
                     </div>
                     <div>
-                      <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">Main Health Concern *</label>
+                      <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">{copy("Section 1 label 29")}</label>
                       <input
                         type="text"
                         required
                         value={form.mainConcern}
                         onChange={(e) => setForm({ ...form, mainConcern: e.target.value })}
-                        placeholder="e.g. PCOS, bloating, hormonal acne..."
+                        placeholder={copy("Section 1 placeholder 30")}
                         className="w-full px-4 py-3.5 rounded-2xl border-2 border-sage/30 bg-cream-DEFAULT font-montserrat text-sm focus:border-sage-dark focus:outline-none transition"
                         style={{ background: '#FAF8F3' }}
                       />
                     </div>
                     <div>
-                      <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">Additional Notes</label>
+                      <label className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-body block mb-2">{copy("Section 1 label 31")}</label>
                       <textarea
                         value={form.notes}
                         onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                        placeholder="Anything else you'd like Teagan to know before your consultation..."
+                        placeholder={copy("Section 1 placeholder 32")}
                         rows={3}
                         className="w-full px-4 py-4 rounded-2xl border-2 border-sage/30 bg-cream-DEFAULT font-montserrat text-sm focus:border-sage-dark focus:outline-none transition resize-none"
                         style={{ background: '#FAF8F3' }}
@@ -909,33 +917,33 @@ export default function Booking() {
             {step === 6 && (
               <ScrollReveal>
                 <div className="p-5 sm:p-9">
-                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">Review & Confirm</h2>
-                  <p className="font-montserrat text-sm text-text-body mb-8">Please review your booking details before submitting.</p>
+                  <h2 className="font-playfair text-2xl font-bold text-text-heading mb-2">{copy("Section 1 h2 33")}</h2>
+                  <p className="font-montserrat text-sm text-text-body mb-8">{copy("Section 1 p 34")}</p>
 
                   <div className="rounded-2xl p-7 mb-8 space-y-4" style={{ background: '#FAF8F3' }}>
-                    <h4 className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-light mb-3">Booking Summary</h4>
+                    <h4 className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-light mb-3">{copy("Section 1 h4 35")}</h4>
 
                     {/* Consultation Type */}
                     <div className="flex justify-between gap-4">
-                      <span className="font-montserrat text-xs text-text-light flex-shrink-0">Consultation Type</span>
+                      <span className="font-montserrat text-xs text-text-light flex-shrink-0">{copy("Section 1 span 36")}</span>
                       <span className="font-montserrat text-sm font-medium text-text-primary text-right">{selectedServiceData?.title}</span>
                     </div>
 
                     {/* Programme (if selected) */}
                     {selectedProgrammeData && (
                       <div className="flex justify-between gap-4">
-                        <span className="font-montserrat text-xs text-text-light flex-shrink-0">Programme</span>
+                        <span className="font-montserrat text-xs text-text-light flex-shrink-0">{copy("Section 1 span 37")}</span>
                         <span className="font-montserrat text-sm font-medium text-text-primary text-right">{selectedProgrammeData.title}</span>
                       </div>
                     )}
 
                     {[
-                      { label: 'Date', value: `${selectedDay} ${MONTHS[calMonth]} ${calYear}` },
-                      { label: 'Time', value: selectedTime + ' GMT/BST' },
-                      { label: 'Format', value: selectedType === 'online' ? 'Online (Telehealth)' : selectedType === 'in_person' ? 'In-Person' : 'Hybrid' },
-                      { label: 'Name', value: form.fullName },
-                      { label: 'Email', value: form.email },
-                      { label: 'Main Concern', value: form.mainConcern },
+                      { label: copy("Details Text 50"), value: `${selectedDay} ${MONTHS[calMonth]} ${calYear}` },
+                      { label: copy("Details Text 51"), value: selectedTime + ' GMT/BST' },
+                      { label: copy("Details Text 52"), value: selectedType === 'online' ? 'Online (Telehealth)' : selectedType === 'in_person' ? 'In-Person' : 'Hybrid' },
+                      { label: copy("Details Text 53"), value: form.fullName },
+                      { label: copy("Details Text 54"), value: form.email },
+                      { label: copy("Details Text 55"), value: form.mainConcern },
                     ].map((item) => (
                       <div key={item.label} className="flex justify-between gap-4">
                         <span className="font-montserrat text-xs text-text-light flex-shrink-0">{item.label}</span>
@@ -960,7 +968,7 @@ export default function Booking() {
 
                       {/* Subtotal */}
                       <div className="flex justify-between gap-4 mt-2 pt-2">
-                        <span className="font-montserrat text-xs text-text-light">Subtotal</span>
+                        <span className="font-montserrat text-xs text-text-light">{copy("Section 1 span 38")}</span>
                         <span className="font-montserrat text-sm text-text-secondary">{formatPrice(getTotalPrice())}</span>
                       </div>
 
@@ -969,7 +977,7 @@ export default function Booking() {
                         <div className="flex justify-between gap-4 mt-2">
                           <span className="font-montserrat text-xs text-sage-dark flex items-center gap-1">
                             <Tag size={12} />
-                            Discount ({appliedDiscount.code})
+                            {copy("Section 1 span 39")}{appliedDiscount.code})
                           </span>
                           <span className="font-montserrat text-sm font-medium text-sage-dark">
                             -{formatPrice(calculateDiscount(getTotalPrice()).discount)}
@@ -979,7 +987,7 @@ export default function Booking() {
 
                       {/* Total */}
                       <div className="flex justify-between gap-4 mt-3 pt-3 border-t border-sage/15">
-                        <span className="font-montserrat text-sm font-bold text-text-heading">Total</span>
+                        <span className="font-montserrat text-sm font-bold text-text-heading">{copy("Section 1 span 40")}</span>
                         <span className="font-playfair text-xl font-bold text-sage-dark">
                           {formatPrice(calculateDiscount(getTotalPrice()).finalPrice)}
                         </span>
@@ -989,7 +997,7 @@ export default function Booking() {
 
                   <div className="bg-sage/8 border-2 border-sage/20 rounded-2xl p-5 mb-8">
                     <p className="font-montserrat text-xs text-text-body leading-relaxed">
-                      By submitting this booking request, you agree that your information will be used to facilitate your consultation with Teagan. {getTotalPrice() === 0 ? 'This consultation is free, so no payment is required.' : 'Payment will be collected prior to your appointment.'}
+                      {copy("Section 1 p 41")} {getTotalPrice() === 0 ? copy("Details Text 58") : copy("Details Text 59")}
                     </p>
                   </div>
 
@@ -1010,11 +1018,11 @@ export default function Booking() {
                       {submitting ? (
                         <>
                           <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                          Processing Booking...
+                          {copy("Section 1 Text 42")}
                         </>
                       ) : (
                         <>
-                          {selectedServiceData?.payment_type === 'free' ? 'Confirm Booking' : 'Confirm Booking Request'}
+                          {selectedServiceData?.payment_type === 'free' ? copy("Details Text 56") : copy("Details Text 57")}
                           <CheckCircle2 size={18} />
                         </>
                       )}
@@ -1038,7 +1046,7 @@ export default function Booking() {
                     : 'border-sage/35 text-sage-dark hover:bg-sage/5 hover:border-sage hover:-translate-y-0.5 cursor-pointer'
                 }`}
               >
-                <ChevronLeft size={16} strokeWidth={2.5} /> Back
+                <ChevronLeft size={16} strokeWidth={2.5} /> {copy("Section 1 button 43")}
               </button>
               <span className="font-montserrat text-xs font-semibold text-text-light">
                 {step} / {totalSteps}
@@ -1058,14 +1066,14 @@ export default function Booking() {
                       : 'bg-sage-light/20 border-sage-light/10 text-text-light/40 cursor-not-allowed'
                   }`}
                 >
-                  Next <ChevronRight size={16} strokeWidth={2.5} />
+                  {copy("Section 1 button 44")} <ChevronRight size={16} strokeWidth={2.5} />
                 </button>
               ) : (
                 <button
                   disabled={true}
                   className="flex items-center justify-center gap-2 px-5 py-2.5 sm:px-7 sm:py-3 rounded-full border-2 border-transparent text-transparent font-montserrat text-xs sm:text-sm font-bold tracking-wider uppercase opacity-0 pointer-events-none"
                 >
-                  Next <ChevronRight size={16} />
+                  {copy("Section 1 button 45")} <ChevronRight size={16} />
                 </button>
               )}
             </div>

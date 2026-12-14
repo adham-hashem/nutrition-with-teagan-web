@@ -1,3 +1,4 @@
+import { usePageContent } from '../lib/content';
 import { useState, useEffect } from 'react';
 import { Link } from '../router';
 import { ArrowRight, Loader2 } from 'lucide-react';
@@ -27,74 +28,76 @@ interface ConsultationOption {
   featured: boolean;
 }
 
-const categories: ServiceCategory[] = [
-  {
-    id: 'skin',
-    title: 'Skin Health',
-    tagline: 'Reveal Your Natural Radiance',
-    color: '#D8C26D',
-    bgColor: '#D8C26D20',
-    image: 'https://images.pexels.com/photos/3373716/pexels-photo-3373716.jpeg?auto=compress&cs=tinysrgb&w=600',
-    description: 'Your skin is a mirror of your internal health. Teagan\'s inside-out nutritional approach addresses the root causes of skin concerns — from gut dysbiosis and hormonal imbalances to nutrient deficiencies and inflammation — to restore your skin\'s natural glow.',
-    conditions: ['Acne & Breakouts', 'Eczema', 'Psoriasis', 'Rosacea', 'Skin Inflammation', 'Dull & Tired Skin'],
-    benefits: [
-      'Targeted anti-inflammatory nutrition protocols',
-      'Gut microbiome support for the gut-skin axis',
-      'Hormonal balancing to reduce hormonal acne',
-      'Nutrient repletion for collagen and skin barrier support',
-    ],
-  },
-  {
-    id: 'hormones',
-    title: 'Hormonal Health',
-    tagline: 'Reclaim Your Hormonal Harmony',
-    color: '#A999C2',
-    bgColor: '#A999C220',
-    image: 'https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg?auto=compress&cs=tinysrgb&w=600',
-    description: 'Hormonal imbalances touch every aspect of a woman\'s life — from energy and mood to periods and fertility. Teagan\'s evidence-based naturopathic approach identifies hormonal disruptions at their source and creates a personalised plan to restore balance naturally.',
-    conditions: ['PCOS', 'PMS & PMDD', 'Heavy Periods', 'Painful Periods', 'Cycle Irregularities', 'Hormonal Imbalance', 'Spotting', 'Perimenopause'],
-    benefits: [
-      'Hormonal profiling and dietary assessment',
-      'Targeted nutritional protocols for each phase of your cycle',
-      'Blood sugar and insulin regulation strategies',
-      'Stress and cortisol support for adrenal health',
-    ],
-  },
-  {
-    id: 'gut',
-    title: 'Gut Health',
-    tagline: 'Restore Digestive Vitality',
-    color: '#9FAF93',
-    bgColor: '#9FAF9320',
-    image: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=600',
-    description: 'Your gut is the foundation of your health — influencing immunity, hormones, mental health, and skin. Teagan uses a comprehensive, functional approach to identify gut imbalances and restore digestive health through personalised nutrition, therapeutic foods, and targeted supplementation.',
-    conditions: ['IBS', 'Bloating & Gas', 'Constipation', 'Acid Reflux', 'Food Sensitivities', 'Digestive Discomfort'],
-    benefits: [
-      'Comprehensive gut microbiome assessment',
-      'Elimination and reintroduction protocols',
-      'Prebiotic and probiotic nutrition strategies',
-      'Digestive enzyme and gut-lining support',
-    ],
-  },
-  {
-    id: 'metabolic',
-    title: 'Metabolic Support',
-    tagline: 'Optimise Your Metabolism',
-    color: '#D8C89B',
-    bgColor: '#D8C89B20',
-    image: 'https://images.pexels.com/photos/5473182/pexels-photo-5473182.jpeg?auto=compress&cs=tinysrgb&w=600',
-    description: 'Metabolic health affects your energy, weight, hormones, and longevity. Through evidence-based nutritional strategies, Teagan helps you stabilise blood sugar, support thyroid function, and restore the energy and vitality you thought you\'d lost.',
-    conditions: ['Insulin Resistance', 'Blood Sugar Imbalances', 'Thyroid Concerns', 'Chronic Fatigue', 'Low Energy', 'Unexplained Weight Changes'],
-    benefits: [
-      'Blood sugar stabilisation through strategic meal planning',
-      'Thyroid-supportive nutritional protocols',
-      'Mitochondrial support for sustained energy',
-      'Anti-inflammatory and adaptogenic strategies',
-    ],
-  },
-];
+
 
 export default function Services() {
+  const { copy, ordered } = usePageContent('Services');
+  const categories: ServiceCategory[] = ordered("categories", [
+    {
+    id: 'skin',
+    title: copy("categories Text 1"),
+    tagline: copy("categories Text 2"),
+    color: '#D8C26D',
+    bgColor: '#D8C26D20',
+    image: copy("categories Image 3"),
+    description: copy("categories Text 4"),
+    conditions: [copy("categories Text 5"), copy("categories Text 6"), copy("categories Text 7"), copy("categories Text 8"), copy("categories Text 9"), copy("categories Text 10")],
+    benefits: [
+      copy("categories Text 11"),
+      copy("categories Text 12"),
+      copy("categories Text 13"),
+      copy("categories Text 14"),
+    ],
+  },
+    {
+    id: 'hormones',
+    title: copy("categories Text 15"),
+    tagline: copy("categories Text 16"),
+    color: '#A999C2',
+    bgColor: '#A999C220',
+    image: copy("categories Image 17"),
+    description: copy("categories Text 18"),
+    conditions: [copy("categories Text 19"), copy("categories Text 20"), copy("categories Text 21"), copy("categories Text 22"), copy("categories Text 23"), copy("categories Text 24"), copy("categories Text 25"), copy("categories Text 26")],
+    benefits: [
+      copy("categories Text 27"),
+      copy("categories Text 28"),
+      copy("categories Text 29"),
+      copy("categories Text 30"),
+    ],
+  },
+    {
+    id: 'gut',
+    title: copy("categories Text 31"),
+    tagline: copy("categories Text 32"),
+    color: '#9FAF93',
+    bgColor: '#9FAF9320',
+    image: copy("categories Image 33"),
+    description: copy("categories Text 34"),
+    conditions: [copy("categories Text 35"), copy("categories Text 36"), copy("categories Text 37"), copy("categories Text 38"), copy("categories Text 39"), copy("categories Text 40")],
+    benefits: [
+      copy("categories Text 41"),
+      copy("categories Text 42"),
+      copy("categories Text 43"),
+      copy("categories Text 44"),
+    ],
+  },
+    {
+    id: 'metabolic',
+    title: copy("categories Text 45"),
+    tagline: copy("categories Text 46"),
+    color: '#D8C89B',
+    bgColor: '#D8C89B20',
+    image: copy("categories Image 47"),
+    description: copy("categories Text 48"),
+    conditions: [copy("categories Text 49"), copy("categories Text 50"), copy("categories Text 51"), copy("categories Text 52"), copy("categories Text 53"), copy("categories Text 54")],
+    benefits: [
+      copy("categories Text 55"),
+      copy("categories Text 56"),
+      copy("categories Text 57"),
+      copy("categories Text 58"),
+    ],
+  }
+  ]);
   const [consultationTypes, setConsultationTypes] = useState<ConsultationOption[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -111,7 +114,7 @@ export default function Services() {
         if (error) throw error;
 
         if (data) {
-          const mapped: ConsultationOption[] = data.filter((s) => /initial|follow.?up/i.test(s.title)).map((s) => {
+          const mapped: ConsultationOption[] = data.map((s) => {
             const formattedPrice = new Intl.NumberFormat('en-GB', {
               style: 'currency',
               currency: 'GBP',
@@ -119,13 +122,13 @@ export default function Services() {
             }).format(s.price_pence / 100);
 
             // Determine dynamic list based on common services
-            let includedList = ['Comprehensive health assessment', 'Nourishing dietary advice', 'Personalised lifestyle advice'];
+            let includedList = [copy("Details Text 78"), copy("Details Text 79"), copy("Details Text 80")];
             if (s.title.toLowerCase().includes('initial')) {
-              includedList = ['Full health history review', 'Dietary analysis', 'Initial nutrition plan', 'Supplement recommendations', 'Follow-up pathway'];
+              includedList = [copy("Details Text 81"), copy("Details Text 82"), copy("Details Text 83"), copy("Details Text 84"), copy("Details Text 85")];
             } else if (s.title.toLowerCase().includes('follow')) {
-              includedList = ['Progress review', 'Plan refinement', 'New protocols', 'Updated supplement guidance', 'Ongoing support'];
+              includedList = [copy("Details Text 86"), copy("Details Text 87"), copy("Details Text 88"), copy("Details Text 89"), copy("Details Text 90")];
             } else if (s.title.toLowerCase().includes('intensive') || s.title.toLowerCase().includes('package')) {
-              includedList = ['Initial + 6 follow-ups', 'Personalised meal plans', 'Recipe resources', 'Between-session support', 'Priority booking'];
+              includedList = [copy("Details Text 91"), copy("Details Text 92"), copy("Details Text 93"), copy("Details Text 94"), copy("Details Text 95")];
             }
 
             return {
@@ -148,14 +151,14 @@ export default function Services() {
     }
 
     fetchServices();
-  }, []);
+  }, [copy]);
 
   if (loading) {
     return (
       <div className="pt-24 min-h-screen flex items-center justify-center" style={{ background: '#FAF8F3' }}>
         <div className="text-center">
           <Loader2 className="w-10 h-10 animate-spin text-sage mx-auto mb-4" />
-          <p className="font-montserrat text-sm text-text-body">Loading services...</p>
+          <p className="font-montserrat text-sm text-text-body">{copy("Intro p 1")}</p>
         </div>
       </div>
     );
@@ -186,13 +189,13 @@ export default function Services() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full opacity-15" style={{ background: 'radial-gradient(ellipse, #9FAF93 0%, transparent 70%)' }} />
         </div>
         <div className="relative z-10 max-w-3xl mx-auto">
-          <p className="section-tag">Services</p>
+          <p className="section-tag">{copy("Section 1 p 1")}</p>
           <h1 className="section-title mb-5">
-            Specialised Naturopathic Nutrition<br />
-            <em className="not-italic text-sage">For Every Concern</em>
+            {copy("Section 1 h1 2")}<br />
+            <em className="not-italic text-sage">{copy("Section 1 em 3")}</em>
           </h1>
           <p className="section-subtitle">
-            Evidence-based, personalised nutrition support designed to address the root causes of your symptoms and restore your natural vitality.
+            {copy("Section 1 p 4")}
           </p>
         </div>
       </section>
@@ -216,7 +219,7 @@ export default function Services() {
 
                     <div className="grid sm:grid-cols-2 gap-6 mb-8">
                       <div>
-                        <h4 className="font-montserrat text-xs font-semibold tracking-widest uppercase text-text-primary mb-3">Conditions Addressed</h4>
+                        <h4 className="font-montserrat text-xs font-semibold tracking-widest uppercase text-text-primary mb-3">{copy("Section 2 h4 1")}</h4>
                         <ul className="space-y-2">
                           {cat.conditions.map((c) => (
                             <li key={c} className="flex items-center gap-2">
@@ -227,7 +230,7 @@ export default function Services() {
                         </ul>
                       </div>
                       <div>
-                        <h4 className="font-montserrat text-xs font-semibold tracking-widest uppercase text-text-primary mb-3">What You'll Receive</h4>
+                        <h4 className="font-montserrat text-xs font-semibold tracking-widest uppercase text-text-primary mb-3">{copy("Section 2 h4 2")}</h4>
                         <ul className="space-y-2">
                           {cat.benefits.map((b) => (
                             <li key={b} className="flex items-start gap-2">
@@ -240,7 +243,7 @@ export default function Services() {
                     </div>
 
                     <Link to="/booking" className="btn-booking btn-pulse">
-                      Book a Consultation <ArrowRight size={15} />
+                      {copy("Section 2 Link 3")} <ArrowRight size={15} />
                     </Link>
                   </div>
 
@@ -266,12 +269,12 @@ export default function Services() {
         <div className="max-w-7xl mx-auto">
           <ScrollReveal>
             <div className="text-center mb-14">
-              <p className="section-tag">Investment</p>
+              <p className="section-tag">{copy("Section 3 p 1")}</p>
               <h2 className="section-title mb-4">
-                Consultation Options
+                {copy("Section 3 h2 2")}
               </h2>
               <p className="section-subtitle max-w-xl mx-auto">
-                Choose the level of support that works best for your needs and wellness goals.
+                {copy("Section 3 p 3")}
               </p>
             </div>
           </ScrollReveal>
@@ -286,7 +289,7 @@ export default function Services() {
                 }`}>
                   {type.featured && (
                     <span className="self-start font-montserrat text-xs font-semibold tracking-wider uppercase bg-white/20 text-white px-3 py-1.5 rounded-full mb-5">
-                      Best Value
+                      {copy("Section 3 span 4")}
                     </span>
                   )}
                   <div className="mb-6">
@@ -313,7 +316,7 @@ export default function Services() {
                         : 'border border-sage text-sage hover:bg-sage hover:text-white'
                     }`}
                   >
-                    Book Now
+                    {copy("Section 3 Link 5")}
                   </Link>
                 </div>
               </ScrollReveal>
@@ -326,16 +329,16 @@ export default function Services() {
       <section className="py-20 px-6" style={{ background: '#FAF8F3' }}>
         <div className="max-w-3xl mx-auto text-center">
           <ScrollReveal>
-            <p className="section-tag">Take the First Step</p>
+            <p className="section-tag">{copy("Section 4 p 1")}</p>
             <h2 className="section-title mb-5">
-              Ready to Heal from<br />
-              <em className="not-italic text-sage">the Inside Out?</em>
+              {copy("Section 4 h2 2")}<br />
+              <em className="not-italic text-sage">{copy("Section 4 em 3")}</em>
             </h2>
             <p className="section-subtitle mb-9">
-              Book your initial consultation and begin your personalised naturopathic nutrition journey today.
+              {copy("Section 4 p 4")}
             </p>
             <Link to="/booking" className="btn-booking btn-pulse">
-              Book Your Consultation <ArrowRight size={15} />
+              {copy("Section 4 Link 5")} <ArrowRight size={15} />
             </Link>
           </ScrollReveal>
         </div>

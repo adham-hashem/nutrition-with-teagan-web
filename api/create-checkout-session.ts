@@ -72,10 +72,10 @@ export default async function handler(req: any, res: any) {
       if (booking.service_id) {
         const { data: service } = await supabase
           .from('services')
-          .select('title, payment_type, price_pence, is_active')
+          .select('*')
           .eq('id', booking.service_id)
           .single();
-        if (!service || !service.is_active || service.payment_type !== 'paid' ||
+        if (!service || !service.is_active || (service.payment_type ?? 'paid') !== 'paid' ||
             service.price_pence <= 0 || service.price_pence !== booking.original_price) {
           return res.status(409).json({ message: 'The consultation price or availability has changed. Please book again.' });
         }

@@ -86,7 +86,7 @@ export default function ProgrammesPage() {
       const { data, error } = await supabase
         .from('programmes')
         .select('*')
-        .order('display_order', { ascending: true });
+        .order('display_order', { ascending: true }).order('id');
 
       if (error) throw error;
       setProgrammes((data as Programme[]) || []);
@@ -516,6 +516,12 @@ export default function ProgrammesPage() {
                 </div>
               </div>
 
+              <label className="block text-sm">
+                Display order (lowest first)
+                <input type="number" min="0" step="1" className="w-full p-3 rounded-xl border border-sage/30"
+                  value={selectedProgramme.display_order}
+                  onChange={event => setSelectedProgramme({ ...selectedProgramme, display_order: Number(event.target.value) })} />
+              </label>
               <div>
                 <label className="block font-montserrat text-xs font-semibold uppercase tracking-wider text-text-secondary mb-2">
                   Programme Image

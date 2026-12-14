@@ -1,3 +1,4 @@
+import { usePageContent } from '../lib/content';
 import { useEffect, useState } from 'react';
 import { Link } from '../router';
 import { ArrowRight, Star, Quote, Loader2 } from 'lucide-react';
@@ -15,12 +16,14 @@ interface Testimonial {
   quote: string;
 }
 
-const stats = [
-  { number: '98%', label: 'Client Satisfaction' },
-  { number: '4', label: 'Specialisations' },
-];
+
 
 export default function Testimonials() {
+  const { copy, ordered } = usePageContent('Testimonials');
+  const stats = ordered("stats", [
+    { number: copy("stats Text 1"), label: copy("stats Text 2") },
+    { number: copy("stats Text 3"), label: copy("stats Text 4") }
+  ]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -63,7 +66,7 @@ export default function Testimonials() {
       <div className="pt-24 min-h-screen flex items-center justify-center" style={{ background: '#FAF8F3' }}>
         <div className="text-center">
           <Loader2 className="w-10 h-10 animate-spin text-sage mx-auto mb-4" />
-          <p className="font-montserrat text-sm text-text-body">Loading stories...</p>
+          <p className="font-montserrat text-sm text-text-body">{copy("Intro p 1")}</p>
         </div>
       </div>
     );
@@ -96,13 +99,13 @@ export default function Testimonials() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full opacity-15" style={{ background: 'radial-gradient(ellipse, #A999C2 0%, transparent 70%)' }} />
         </div>
         <div className="relative z-10 max-w-3xl mx-auto">
-          <p className="section-tag">Client Stories</p>
+          <p className="section-tag">{copy("Section 1 p 1")}</p>
           <h1 className="section-title mb-5">
-            Real Women, Real<br />
-            <em className="not-italic text-sage">Transformations</em>
+            {copy("Section 1 h1 2")}<br />
+            <em className="not-italic text-sage">{copy("Section 1 em 3")}</em>
           </h1>
           <p className="section-subtitle">
-            Hear from women who have reclaimed their hormonal health, gut wellness, skin confidence, and energy through naturopathic nutrition.
+            {copy("Section 1 p 4")}
           </p>
         </div>
       </section>
@@ -126,7 +129,7 @@ export default function Testimonials() {
         <div className="max-w-7xl mx-auto">
           {testimonials.length === 0 ? (
             <div className="text-center py-10">
-              <p className="font-playfair text-xl text-text-secondary">No testimonials approved yet.</p>
+              <p className="font-playfair text-xl text-text-secondary">{copy("Section 3 p 1")}</p>
             </div>
           ) : (
             <>
@@ -206,16 +209,16 @@ export default function Testimonials() {
       <section className="py-20 px-6" style={{ background: '#F4EFE6' }}>
         <div className="max-w-3xl mx-auto text-center">
           <ScrollReveal>
-            <p className="section-tag">Your Story Awaits</p>
+            <p className="section-tag">{copy("Section 4 p 1")}</p>
             <h2 className="section-title mb-5">
-              Ready to Write Your<br />
-              <em className="not-italic text-sage">Own Transformation?</em>
+              {copy("Section 4 h2 2")}<br />
+              <em className="not-italic text-sage">{copy("Section 4 em 3")}</em>
             </h2>
             <p className="section-subtitle mb-9">
-              Join the growing community of women who have reclaimed their health through personalised naturopathic nutrition.
+              {copy("Section 4 p 4")}
             </p>
             <Link to="/booking" className="btn-booking btn-pulse">
-              Book Your Consultation <ArrowRight size={15} />
+              {copy("Section 4 Link 5")} <ArrowRight size={15} />
             </Link>
           </ScrollReveal>
         </div>

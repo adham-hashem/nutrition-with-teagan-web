@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { sendBookingConfirmation } from '../src/lib/booking-confirmation';
+import { sendBookingConfirmation } from '../src/lib/booking-confirmation.js';
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL || '',
@@ -21,7 +22,9 @@ export default async function handler(req: any, res: any) {
 
   if (req.body?.details) {
     try {
-      const { data: booking, error } = await supabase.rpc('book_free_consultation', { details: req.body.details }).single();
+      const result = await supabase.rpc('book_free_consultation', { details: req.body.details }).single();
+      if (result.error?.code === 'PGRST202') return await reserveLegacyConsultation(req.body.details, res);
+      const { data: booking, error } = result;
       if (error || !booking) {
         if (error?.code === 'P0001') return res.status(409).json({ message: error.message });
         if (error?.code === '22P02' || error?.code === '22007') {
@@ -69,11 +72,11 @@ export default async function handler(req: any, res: any) {
 
     const { data: service, error: serviceError } = await supabase
       .from('services')
-      .select('title, price_pence, payment_type, is_active')
+      .select('*')
       .eq('id', booking.service_id)
       .single();
 
-    if (serviceError || !service || !service.is_active || service.payment_type !== 'free' || service.price_pence !== 0) {
+    if (serviceError || !service || !service.is_active || (service.payment_type ?? 'free') !== 'free' || service.price_pence !== 0) {
       return res.status(400).json({ message: 'This service is not available as a free booking' });
     }
 
@@ -129,4 +132,56 @@ async function notifyFreeBooking(booking: any, title: string) {
         console.error('[Free Booking] Telegram notification failed:', error);
       }
     }
+}
+
+// Older Supabase installations have no reservation RPC or payment_type column.
+async function reserveLegacyConsultation(details: Record<string, string>, res: any) {
+  const start = new Date(details.scheduled_at);
+  const name = details.client_name?.trim();
+  const email = details.client_email?.trim();
+  if (!(start.getTime() > Date.now()) || !name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      || !details.main_concern?.trim() || !['online', 'hybrid', 'in_person'].includes(details.consultation_type)) {
+    return res.status(400).json({ message: 'Check your appointment date and required booking details.' });
+  }
+  const { data: service, error } = await supabase.from('services').select('*')
+    .eq('id', details.service_id).eq('is_active', true).single();
+  if (error || !service || service.price_pence !== 0 || (service.payment_type ?? 'free') !== 'free') {
+    return res.status(409).json({ message: 'This consultation is no longer available for free.' });
+  }
+
+  const end = new Date(start.getTime() + service.duration_minutes * 60000);
+  const { data: slots, error: slotError } = await supabase.from('bookings')
+    .select('id,scheduled_at,duration_minutes,status,created_at')
+    .gte('scheduled_at', new Date(start.getTime() - 86400000).toISOString())
+    .lt('scheduled_at', end.toISOString());
+  if (slotError) throw slotError;
+  const conflict = slots.some(slot =>
+    (['confirmed', 'pending'].includes(slot.status) ||
+      (slot.status === 'pending_payment' && Date.parse(slot.created_at) > Date.now() - 2700000)) &&
+    Date.parse(slot.scheduled_at) + slot.duration_minutes * 60000 > start.getTime());
+  const unavailable = () => res.status(409).json({ message: 'This time is already booked. Please choose another slot.' });
+  if (conflict) return unavailable();
+
+  // Concurrent submissions for the same slot share a primary key. A cancellation allows a fresh ID.
+  const cancelled = slots.filter(slot => slot.status === 'cancelled' && Date.parse(slot.scheduled_at) === start.getTime()).length;
+  const id = createHash('sha256').update('free/' + start.toISOString() + '/' + cancelled).digest('hex').slice(0, 32);
+  const values = {
+    id, service_id: service.id, scheduled_at: start.toISOString(), duration_minutes: service.duration_minutes,
+    client_name: name, client_email: email, client_phone: details.client_phone || null,
+    booking_type: /follow/i.test(service.title) ? 'follow-up' : 'initial',
+    consultation_type: details.consultation_type, main_concern: details.main_concern,
+    symptoms: details.symptoms || null, medications: details.medications || null, notes: details.notes || null,
+    status: 'confirmed', original_price: 0, final_price: 0, discount_amount: 0,
+  };
+  const insert = (payment_status: string) => supabase.from('bookings')
+    .insert({ ...values, payment_status }).select('*').single();
+  let result = await insert('not_required');
+  if (result.error?.code === '23514' && result.error.message.includes('bookings_payment_status_check')) {
+    // Legacy schema represents settled zero-value bookings as paid.
+    result = await insert('paid');
+  }
+  if (result.error?.code === '23505') return unavailable();
+  if (result.error) throw result.error;
+  await notifyFreeBooking(result.data, service.title);
+  return res.status(200).json({ confirmed: true, bookingId: result.data.id });
 }

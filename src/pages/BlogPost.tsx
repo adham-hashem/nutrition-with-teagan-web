@@ -1,3 +1,4 @@
+import { usePageContent } from '../lib/content';
 import { useState, useEffect } from 'react';
 import { Link, usePathname } from '../router';
 import { ArrowLeft, Clock, Calendar, Loader2 } from 'lucide-react';
@@ -6,6 +7,8 @@ import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
 
 export default function BlogPost() {
+  const { copy } = usePageContent('BlogPost');
+
   const pathname = usePathname();
   const id = pathname.split('/').filter(Boolean).pop() || '';
 
@@ -42,7 +45,7 @@ export default function BlogPost() {
       <div className="pt-28 lg:pt-36 min-h-screen flex items-center justify-center" style={{ background: '#FAF8F3' }}>
         <div className="text-center">
           <Loader2 className="w-10 h-10 animate-spin text-sage mx-auto mb-4" />
-          <p className="font-montserrat text-sm text-text-body">Loading article...</p>
+          <p className="font-montserrat text-sm text-text-body">{copy("Intro p 1")}</p>
         </div>
       </div>
     );
@@ -52,12 +55,12 @@ export default function BlogPost() {
     return (
       <div className="pt-28 lg:pt-36 min-h-screen flex items-center justify-center px-6" style={{ background: '#FAF8F3' }}>
         <div className="max-w-lg w-full text-center">
-          <h1 className="font-playfair text-2xl font-bold text-text-heading mb-3">Article Not Found</h1>
+          <h1 className="font-playfair text-2xl font-bold text-text-heading mb-3">{copy("Intro h1 2")}</h1>
           <p className="font-montserrat text-sm text-text-body mb-6">
-            The article you are looking for might have been removed or is temporarily unavailable.
+            {copy("Intro p 3")}
           </p>
           <Link to="/blog" className="btn-primary">
-            Back to Journal
+            {copy("Intro Link 4")}
           </Link>
         </div>
       </div>
@@ -88,7 +91,7 @@ export default function BlogPost() {
               to="/blog"
               className="inline-flex items-center gap-2 text-sage hover:text-sage-dark font-montserrat text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-300 mb-8 hover:-translate-x-1"
             >
-              <ArrowLeft size={16} /> Back to Journal
+              <ArrowLeft size={16} /> {copy("Intro Link 5")}
             </Link>
           </ScrollReveal>
 
@@ -120,7 +123,7 @@ export default function BlogPost() {
             <div className="flex items-center gap-4 sm:gap-6 flex-wrap border-y border-sage/15 py-4 mb-8">
               {article.author_name && (
                 <span className="font-montserrat text-xs text-text-light">
-                  By <strong className="text-text-primary font-semibold">{article.author_name}</strong>
+                  {copy("Intro span 6")} <strong className="text-text-primary font-semibold">{article.author_name}</strong>
                 </span>
               )}
               {article.author_name && <span className="w-1 h-1 rounded-full bg-sage/30" />}
@@ -129,7 +132,7 @@ export default function BlogPost() {
               </span>
               <span className="w-1 h-1 rounded-full bg-sage/30" />
               <span className="font-montserrat text-xs text-text-light flex items-center gap-1.5">
-                <Clock size={12} className="text-sage" /> {readTime} min read
+                <Clock size={12} className="text-sage" /> {readTime} {copy("Intro span 7")}
               </span>
             </div>
           </ScrollReveal>

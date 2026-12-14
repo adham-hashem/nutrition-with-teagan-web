@@ -2,6 +2,7 @@ import { Routes, Route, usePathname } from '../router';
 import { useAdminAuth } from './auth/AdminAuth';
 import AdminLayout from './layout/AdminLayout';
 import LoginPage from './auth/LoginPage';
+import ContentPage from './pages/ContentPage';
 import Dashboard from './pages/Dashboard';
 import BookingsPage from './pages/BookingsPage';
 import ProgrammesPage from './pages/ProgrammesPage';
@@ -44,6 +45,7 @@ export default function AdminRouter() {
 
   return (
     <Routes>
+      <Route path="/admin/content" element={<ProtectedRoute><ContentPage /></ProtectedRoute>} />
       <Route path="/admin" element={
         <ProtectedRoute>
           <Dashboard />

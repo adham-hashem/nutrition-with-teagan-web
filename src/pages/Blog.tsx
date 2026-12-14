@@ -1,3 +1,4 @@
+import { usePageContent } from '../lib/content';
 import { useState, useEffect } from 'react';
 import { Search, ArrowRight, Loader2 } from 'lucide-react';
 import ScrollReveal from '../components/ScrollReveal';
@@ -17,6 +18,8 @@ interface Article {
 }
 
 export default function Blog() {
+  const { copy } = usePageContent('Blog');
+
   const [categories, setCategories] = useState<string[]>(['All']);
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
@@ -118,7 +121,7 @@ export default function Blog() {
       <div className="pt-28 lg:pt-36 min-h-screen flex items-center justify-center" style={{ background: '#FAF8F3' }}>
         <div className="text-center">
           <Loader2 className="w-10 h-10 animate-spin text-sage mx-auto mb-4" />
-          <p className="font-montserrat text-sm text-text-body">Loading articles...</p>
+          <p className="font-montserrat text-sm text-text-body">{copy("Intro p 1")}</p>
         </div>
       </div>
     );
@@ -138,13 +141,13 @@ export default function Blog() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full opacity-15" style={{ background: 'radial-gradient(ellipse, #9FAF93 0%, transparent 70%)' }} />
         </div>
         <div className="relative z-10 max-w-3xl mx-auto">
-          <p className="section-tag">The Journal</p>
+          <p className="section-tag">{copy("Section 1 p 1")}</p>
           <h1 className="section-title mb-5">
-            Wellness Wisdom &<br />
-            <em className="not-italic text-sage">Nourishing Insights</em>
+            {copy("Section 1 h1 2")}<br />
+            <em className="not-italic text-sage">{copy("Section 1 em 3")}</em>
           </h1>
           <p className="section-subtitle mb-10">
-            Evidence-based articles on hormones, gut health, skin, and women's wellness to support your healing journey.
+            {copy("Section 1 p 4")}
           </p>
 
           {/* Search */}
@@ -152,7 +155,7 @@ export default function Blog() {
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-light" />
             <input
               type="text"
-              placeholder="Search articles..."
+              placeholder={copy("Section 1 placeholder 5")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-5 py-4 rounded-full border border-sage/25 bg-white font-montserrat text-sm text-text-primary placeholder:text-text-light focus:outline-none focus:ring-2 focus:ring-sage/30 transition shadow-card"
@@ -197,7 +200,7 @@ export default function Blog() {
                     />
                     <div className="absolute top-5 left-5">
                       <span className="bg-sage text-white font-montserrat text-xs font-semibold tracking-wider uppercase px-4 py-2 rounded-full">
-                        Featured Article
+                        {copy("Section 3 span 1")}
                       </span>
                     </div>
                   </div>
@@ -218,7 +221,7 @@ export default function Blog() {
                         <span className="font-montserrat text-xs text-text-light">{featured.readTime}</span>
                       </div>
                       <span className="inline-flex items-center gap-1.5 font-montserrat text-xs font-semibold uppercase tracking-wider text-sage group-hover:gap-3 transition-all duration-300">
-                        Read More <ArrowRight size={12} />
+                        {copy("Section 3 span 2")} <ArrowRight size={12} />
                       </span>
                     </div>
                   </div>
@@ -234,8 +237,8 @@ export default function Blog() {
         <div className="max-w-7xl mx-auto">
           {filtered.length === 0 ? (
             <div className="text-center py-20">
-              <p className="font-playfair text-2xl text-text-secondary mb-3">No articles found</p>
-              <p className="font-montserrat text-sm text-text-light">Try a different search term or category</p>
+              <p className="font-playfair text-2xl text-text-secondary mb-3">{copy("Section 4 p 1")}</p>
+              <p className="font-montserrat text-sm text-text-light">{copy("Section 4 p 2")}</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -265,7 +268,7 @@ export default function Blog() {
                       <div className="flex items-center justify-between mt-auto pt-4 border-t border-sage/10">
                         <span className="font-montserrat text-xs text-text-light">{article.date}</span>
                         <span className="inline-flex items-center gap-1 font-montserrat text-xs font-semibold uppercase tracking-wider text-sage group-hover:gap-2 transition-all duration-300">
-                          Read <ArrowRight size={11} />
+                          {copy("Section 4 span 3")} <ArrowRight size={11} />
                         </span>
                       </div>
                     </div>

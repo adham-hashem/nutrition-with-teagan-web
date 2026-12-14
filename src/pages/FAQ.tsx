@@ -1,3 +1,4 @@
+import { usePageContent } from '../lib/content';
 import { useState, useEffect } from 'react';
 import { Link } from '../router';
 import { ArrowRight, ChevronDown, Loader2 } from 'lucide-react';
@@ -38,6 +39,8 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 export default function FAQ() {
+  const { copy } = usePageContent('FAQ');
+
   const [faqs, setFaqs] = useState<FAQSection[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -101,7 +104,7 @@ export default function FAQ() {
       <div className="pt-24 min-h-screen flex items-center justify-center" style={{ background: '#FAF8F3' }}>
         <div className="text-center">
           <Loader2 className="w-10 h-10 animate-spin text-sage mx-auto mb-4" />
-          <p className="font-montserrat text-sm text-text-body">Loading FAQs...</p>
+          <p className="font-montserrat text-sm text-text-body">{copy("Intro p 1")}</p>
         </div>
       </div>
     );
@@ -121,13 +124,13 @@ export default function FAQ() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full opacity-15" style={{ background: 'radial-gradient(ellipse, #D8C26D 0%, transparent 70%)' }} />
         </div>
         <div className="relative z-10 max-w-3xl mx-auto">
-          <p className="section-tag">FAQ</p>
+          <p className="section-tag">{copy("Section 1 p 1")}</p>
           <h1 className="section-title mb-5">
-            Frequently Asked<br />
-            <em className="not-italic text-sage">Questions</em>
+            {copy("Section 1 h1 2")}<br />
+            <em className="not-italic text-sage">{copy("Section 1 em 3")}</em>
           </h1>
           <p className="section-subtitle">
-            Everything you need to know about working with Teagan and the naturopathic nutrition journey.
+            {copy("Section 1 p 4")}
           </p>
         </div>
       </section>
@@ -137,7 +140,7 @@ export default function FAQ() {
         <div className="max-w-3xl mx-auto space-y-14">
           {faqs.length === 0 ? (
             <div className="text-center py-10">
-              <p className="font-playfair text-xl text-text-secondary">No FAQs available at the moment.</p>
+              <p className="font-playfair text-xl text-text-secondary">{copy("Section 2 p 1")}</p>
             </div>
           ) : (
             faqs.map((section, i) => (
@@ -166,20 +169,20 @@ export default function FAQ() {
       <section className="py-20 px-6" style={{ background: '#F4EFE6' }}>
         <div className="max-w-3xl mx-auto text-center">
           <ScrollReveal>
-            <p className="section-tag">Still Have Questions?</p>
+            <p className="section-tag">{copy("Section 3 p 1")}</p>
             <h2 className="section-title mb-5">
-              We'd Love to<br />
-              <em className="not-italic text-sage">Hear from You</em>
+              {copy("Section 3 h2 2")}<br />
+              <em className="not-italic text-sage">{copy("Section 3 em 3")}</em>
             </h2>
             <p className="section-subtitle mb-9">
-              Reach out directly and Teagan or her team will be happy to answer any questions about your health concerns or the consultation process.
+              {copy("Section 3 p 4")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/contact" className="btn-primary">
-                Get in Touch <ArrowRight size={15} />
+                {copy("Section 3 Link 5")} <ArrowRight size={15} />
               </Link>
               <Link to="/booking" className="btn-booking btn-pulse">
-                Book a Consultation <ArrowRight size={15} />
+                {copy("Section 3 Link 6")} <ArrowRight size={15} />
               </Link>
             </div>
           </ScrollReveal>

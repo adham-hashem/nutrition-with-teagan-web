@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { sendBookingConfirmation } from '../src/lib/booking-confirmation';
+import { sendBookingConfirmation } from '../src/lib/booking-confirmation.js';
 import { createClient } from '@supabase/supabase-js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {

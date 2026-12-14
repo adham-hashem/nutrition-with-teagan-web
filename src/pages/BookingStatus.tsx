@@ -1,3 +1,4 @@
+import { usePageContent } from '../lib/content';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { 
@@ -31,6 +32,8 @@ interface BookingDetails {
 }
 
 export default function BookingStatus() {
+  const { copy } = usePageContent('BookingStatus');
+
   const params = new URLSearchParams(window.location.search);
   const bookingId = params.get('booking_id');
 
@@ -176,7 +179,7 @@ export default function BookingStatus() {
           <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-6">
             <AlertCircle size={30} className="text-red-600" />
           </div>
-          <h2 className="font-playfair text-2xl font-medium text-text-primary mb-3">Something went wrong</h2>
+          <h2 className="font-playfair text-2xl font-medium text-text-primary mb-3">{copy("Intro h2 1")}</h2>
           <p className="font-montserrat text-sm text-text-secondary mb-8 leading-relaxed">
             {error || 'The booking details could not be found or loaded.'}
           </p>
@@ -184,7 +187,7 @@ export default function BookingStatus() {
             to="/booking"
             className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-sage text-white font-montserrat text-sm font-semibold hover:bg-sage-dark transition-all duration-300 shadow-soft"
           >
-            <ArrowLeft size={16} className="mr-2" /> Back to Booking
+            <ArrowLeft size={16} className="mr-2" /> {copy("Intro Link 2")}
           </Link>
         </div>
       </div>
@@ -207,24 +210,24 @@ export default function BookingStatus() {
             <div className="w-20 h-20 rounded-full bg-sage/15 flex items-center justify-center mx-auto mb-8 animate-pulse-soft">
               <CheckCircle2 size={40} className="text-sage" />
             </div>
-            <h1 className="font-playfair text-3.5xl font-medium text-text-primary mb-3">Booking Confirmed!</h1>
+            <h1 className="font-playfair text-3.5xl font-medium text-text-primary mb-3">{copy("Intro h1 3")}</h1>
             <p className="font-montserrat text-sm text-text-secondary leading-relaxed mb-2">
-              Thank you, <strong>{booking.client_name}</strong>. {isFree ? 'Your free appointment is confirmed.' : 'Your payment was successful and your appointment is locked in.'}
+              {copy("Intro p 4")} <strong>{booking.client_name}</strong>. {isFree ? 'Your free appointment is confirmed.' : 'Your payment was successful and your appointment is locked in.'}
             </p>
             <p className="font-montserrat text-xs text-sage-dark font-medium mb-8">
-              Your booking details are shown below.
+              {copy("Intro p 5")}
             </p>
 
             <div className="bg-white rounded-3xl p-8 shadow-soft text-left border border-sage/10 mb-8 transition-transform hover:scale-[1.01] duration-300">
               <h3 className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-light mb-5 pb-3 border-b border-cream-warm">
-                Appointment Summary
+                {copy("Intro h3 6")}
               </h3>
               
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
                   <Calendar className="w-5 h-5 text-sage mt-0.5 flex-shrink-0" />
                   <div>
-                    <h4 className="font-montserrat text-xs font-semibold text-text-light">Date</h4>
+                    <h4 className="font-montserrat text-xs font-semibold text-text-light">{copy("Intro h4 7")}</h4>
                     <p className="font-montserrat text-sm font-medium text-text-primary">
                       {new Date(booking.scheduled_at).toLocaleDateString('en-GB', {
                         weekday: 'long',
@@ -239,12 +242,12 @@ export default function BookingStatus() {
                 <div className="flex items-start gap-3">
                   <Clock className="w-5 h-5 text-sage mt-0.5 flex-shrink-0" />
                   <div>
-                    <h4 className="font-montserrat text-xs font-semibold text-text-light">Time & Duration</h4>
+                    <h4 className="font-montserrat text-xs font-semibold text-text-light">{copy("Intro h4 8")}</h4>
                     <p className="font-montserrat text-sm font-medium text-text-primary">
                       {new Date(booking.scheduled_at).toLocaleTimeString('en-GB', {
                         hour: '2-digit',
                         minute: '2-digit'
-                      })} ({booking.duration_minutes} Minutes)
+                      })} ({booking.duration_minutes} {copy("Intro p 9")}
                     </p>
                   </div>
                 </div>
@@ -252,7 +255,7 @@ export default function BookingStatus() {
                 <div className="flex items-start gap-3">
                   <CreditCard className="w-5 h-5 text-sage mt-0.5 flex-shrink-0" />
                   <div>
-                    <h4 className="font-montserrat text-xs font-semibold text-text-light">Service & Payment</h4>
+                    <h4 className="font-montserrat text-xs font-semibold text-text-light">{copy("Intro h4 10")}</h4>
                     <p className="font-montserrat text-sm font-medium text-text-primary">
                       {getBookingTitle()} — <span className="text-sage font-bold">{isFree ? 'Free' : `Paid (${formatPrice(booking.final_price)})`}</span>
                     </p>
@@ -262,7 +265,7 @@ export default function BookingStatus() {
                 <div className="flex items-start gap-3">
                   <User className="w-5 h-5 text-sage mt-0.5 flex-shrink-0" />
                   <div>
-                    <h4 className="font-montserrat text-xs font-semibold text-text-light">Consultation Format</h4>
+                    <h4 className="font-montserrat text-xs font-semibold text-text-light">{copy("Intro h4 11")}</h4>
                     <p className="font-montserrat text-sm font-medium text-text-primary capitalize">
                       {booking.consultation_type === 'online' ? 'Online (Telehealth Video)' : booking.consultation_type === 'in_person' ? 'In-Person Consultation' : 'Hybrid Package'}
                     </p>
@@ -275,7 +278,7 @@ export default function BookingStatus() {
               to="/"
               className="inline-block px-8 py-3.5 rounded-full bg-sage text-white font-montserrat text-sm font-semibold hover:bg-sage-dark transition-all duration-300 shadow-soft hover:-translate-y-0.5"
             >
-              Return Home
+              {copy("Intro Link 12")}
             </Link>
           </div>
         ) : isCancelled ? (
@@ -284,19 +287,19 @@ export default function BookingStatus() {
             <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-8">
               <AlertCircle size={40} className="text-red-500" />
             </div>
-            <h1 className="font-playfair text-3.5xl font-medium text-text-primary mb-3">Reservation Expired</h1>
+            <h1 className="font-playfair text-3.5xl font-medium text-text-primary mb-3">{copy("Intro h1 13")}</h1>
             <p className="font-montserrat text-sm text-text-secondary leading-relaxed mb-3">
-              The 45-minute reservation window for this slot has expired, and the appointment has been released back to the public.
+              {copy("Intro p 14")}
             </p>
             <p className="font-montserrat text-xs text-text-light mb-8">
-              If you still wish to book a consultation, please select a new slot from the booking page.
+              {copy("Intro p 15")}
             </p>
 
             <Link
               to="/booking"
               className="inline-block px-8 py-3.5 rounded-full bg-sage text-white font-montserrat text-sm font-semibold hover:bg-sage-dark transition-all duration-300 shadow-soft hover:-translate-y-0.5"
             >
-              Book a New Appointment
+              {copy("Intro Link 16")}
             </Link>
           </div>
         ) : (
@@ -307,7 +310,7 @@ export default function BookingStatus() {
             </div>
             <h1 className="font-playfair text-3.5xl font-medium text-text-primary mb-3">{isFree ? 'Booking Pending' : 'Payment Pending'}</h1>
             <p className="font-montserrat text-sm text-text-secondary leading-relaxed mb-3">
-              Your appointment slot is temporarily reserved for you for <strong>45 minutes</strong> {isFree ? 'while we confirm your booking.' : 'while we wait for payment.'}
+              {copy("Intro p 17")} <strong>{copy("Intro strong 18")}</strong> {isFree ? 'while we confirm your booking.' : 'while we wait for payment.'}
             </p>
             <p className="font-montserrat text-xs text-red-600 font-medium mb-8">
               {isFree ? 'Please confirm below. If the reservation expires, choose a new slot.' : 'Please complete payment below. If unpaid within 45 minutes, this slot will automatically release back to the public.'}
@@ -315,7 +318,7 @@ export default function BookingStatus() {
 
             <div className="bg-white rounded-3xl p-8 shadow-soft text-left border border-yellow-mellow/10 mb-8">
               <h3 className="font-montserrat text-xs font-bold uppercase tracking-wider text-text-light mb-5 pb-3 border-b border-cream-warm">
-                Reserved Slot Details
+                {copy("Intro h3 19")}
               </h3>
               
               <div className="space-y-4 mb-6">
@@ -337,7 +340,7 @@ export default function BookingStatus() {
                     {new Date(booking.scheduled_at).toLocaleTimeString('en-GB', {
                       hour: '2-digit',
                       minute: '2-digit'
-                    })} ({booking.duration_minutes} Mins)
+                    })} ({booking.duration_minutes} {copy("Intro span 20")}
                   </span>
                 </div>
 
@@ -362,7 +365,7 @@ export default function BookingStatus() {
                 to="/booking"
                 className="inline-flex items-center text-xs font-semibold font-montserrat text-text-light hover:text-text-primary transition-colors"
               >
-                <ArrowLeft size={14} className="mr-1" /> Rebook different slot
+                <ArrowLeft size={14} className="mr-1" /> {copy("Intro Link 21")}
               </Link>
             </div>
           </div>

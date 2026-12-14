@@ -28,6 +28,7 @@ const navItems = [
   { path: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/admin/bookings', label: 'Bookings', icon: CalendarDays },
   { path: '/admin/services', label: 'Consultations', icon: Stethoscope },
+  { path: '/admin/content', label: 'Website Content', icon: Package },
   { path: '/admin/programmes', label: 'Programmes', icon: Package },
   { path: '/admin/blog', label: 'Blog', icon: FileText },
   { path: '/admin/discount-codes', label: 'Discount Codes', icon: Percent },

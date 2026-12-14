@@ -1,19 +1,22 @@
+import { usePageContent } from '../lib/content';
 import { useState, useEffect } from 'react';
 import { Link, usePathname, useRouter } from '../router';
 import { Menu, X } from 'lucide-react';
 
-const navLinks = [
-  { label: 'Home', to: '/' },
-  { label: 'Programs', to: '/programs' },
-  { label: 'Services', to: '/services' },
-  { label: 'About', to: '/about' },
-  { label: 'Blog', to: '/blog' },
-  { label: 'Testimonials', to: '/testimonials' },
-  { label: 'FAQ', to: '/faq' },
-  { label: 'Contact', to: '/contact' },
-];
+
 
 export default function Header() {
+  const { copy, ordered } = usePageContent('Header');
+  const navLinks = ordered("navLinks", [
+    { label: copy("navLinks Text 1"), to: '/' },
+    { label: copy("navLinks Text 2"), to: '/programs' },
+    { label: copy("navLinks Text 3"), to: '/services' },
+    { label: copy("navLinks Text 4"), to: '/about' },
+    { label: copy("navLinks Text 5"), to: '/blog' },
+    { label: copy("navLinks Text 6"), to: '/testimonials' },
+    { label: copy("navLinks Text 7"), to: '/faq' },
+    { label: copy("navLinks Text 8"), to: '/contact' }
+  ]);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -54,8 +57,8 @@ export default function Header() {
             }`}
           >
             <img
-              src="/logo.webp"
-              alt="Nutrition with Teagan"
+              src={copy("Intro Image 1")}
+              alt={copy("Intro alt 2")}
               className="h-18 md:h-22 w-auto object-contain"
             />
           </Link>
@@ -85,7 +88,7 @@ export default function Header() {
                 menuOpen ? 'opacity-0 pointer-events-none' : ''
               }`}
             >
-              Book Now
+              {copy("Intro Link 3")}
             </Link>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
@@ -117,8 +120,8 @@ export default function Header() {
         >
           <div className="flex flex-col h-full pt-20 pb-6 px-6">
             <img
-              src="/logo.webp"
-              alt="Nutrition with Teagan"
+              src={copy("Intro Image 4")}
+              alt={copy("Intro alt 5")}
               className="h-12 w-auto object-contain mb-6 self-start flex-shrink-0"
             />
 
@@ -127,7 +130,7 @@ export default function Header() {
                 onClick={() => { navigate('/booking'); setMenuOpen(false); }}
                 className="w-full text-center btn-booking btn-pulse !text-xs !px-6 !py-3.5"
               >
-                Book Consultation
+                {copy("Intro button 6")}
               </button>
             </div>
 

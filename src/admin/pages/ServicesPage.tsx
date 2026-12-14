@@ -77,7 +77,10 @@ export default function ServicesPage() {
         .order('display_order', { ascending: true }).order('id');
 
       if (error) throw error;
-      setServices((data as Service[]) || []);
+      setServices((data || []).map(service => ({
+        ...service,
+        payment_type: service.payment_type ?? (service.price_pence === 0 ? 'free' : 'paid'),
+      })));
     } catch (error) {
       console.error('Error fetching services:', error);
     } finally {
@@ -133,16 +136,20 @@ export default function ServicesPage() {
         updated_at: new Date().toISOString(),
       };
 
-      if (modalMode === 'create') {
-        const { error } = await supabase.from('services').insert(data);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from('services')
-          .update(data)
-          .eq('id', selectedService.id);
-        if (error) throw error;
+      const save = (values: Omit<typeof data, 'payment_type'>) => {
+        const servicesTable = supabase.from('services');
+        return modalMode === 'create'
+          ? servicesTable.insert(values).select('id').single()
+          : servicesTable.update(values).eq('id', selectedService.id).select('id').single();
+      };
+      let result = await save(data);
+      // Older installations encode the payment type solely in integer pence.
+      if (result.error?.code === 'PGRST204' && result.error.message.includes('payment_type')) {
+        const { payment_type: paymentType, ...legacyData } = data;
+        if (paymentType === 'free') legacyData.price_pence = 0;
+        result = await save(legacyData);
       }
+      if (result.error) throw result.error;
 
       setShowModal(false);
       fetchServices();

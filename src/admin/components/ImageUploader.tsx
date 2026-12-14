@@ -38,14 +38,6 @@ export default function ImageUploader({
     portrait: 'aspect-[3/4]',
   };
 
-  const getFilePathFromUrl = (url: string): string | null => {
-    const parts = url.split('/storage/v1/object/public/images/');
-    if (parts.length === 2) {
-      return decodeURIComponent(parts[1]);
-    }
-    return null;
-  };
-
   const handleFile = useCallback(async (file: File) => {
     // Validate file type
     if (!file.type.startsWith('image/')) {
@@ -72,18 +64,6 @@ export default function ImageUploader({
       reader.readAsDataURL(file);
 
       // Clean up old image if it exists in storage
-      if (previewImage) {
-        const oldPath = getFilePathFromUrl(previewImage);
-        if (oldPath) {
-          try {
-            await supabase.storage.from('images').remove([oldPath]);
-            await supabase.from('image_uploads').delete().eq('public_id', oldPath);
-          } catch (err) {
-            console.error('Failed to clean up old image:', err);
-          }
-        }
-      }
-
       // Generate unique file path
       const fileExt = file.name.split('.').pop() || '';
       const cleanFileName = file.name
@@ -159,17 +139,6 @@ export default function ImageUploader({
   }, [handleFile]);
 
   const handleRemove = useCallback(async () => {
-    if (previewImage) {
-      const filePath = getFilePathFromUrl(previewImage);
-      if (filePath) {
-        try {
-          await supabase.storage.from('images').remove([filePath]);
-          await supabase.from('image_uploads').delete().eq('public_id', filePath);
-        } catch (err) {
-          console.error('Failed to remove file from storage:', err);
-        }
-      }
-    }
     setPreviewImage(null);
     onChange('', undefined);
     onPublicIdChange?.(null);

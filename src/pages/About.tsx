@@ -1,23 +1,27 @@
+import { usePageContent } from '../lib/content';
 import { Link } from '../router';
 import { ArrowRight, CheckCircle2, Leaf, Heart, BookOpen, Award } from 'lucide-react';
 import SEO from '../components/SEO';
 import ScrollReveal from '../components/ScrollReveal';
 
-const qualifications = [
-  { icon: <Award size={18} />, title: 'Diploma in Nutritional Therapy', body: 'Advanced diploma in nutritional therapy with a focus on functional nutrition and naturopathic principles.' },
-  { icon: <BookOpen size={18} />, title: 'Naturopathic Practitioner', body: 'Certified naturopathic nutritionist with a whole-body approach to healing.' },
-  { icon: <Leaf size={18} />, title: 'ANP Member', body: 'Active member of ANP (Association of Naturopathic Practitioners), committed to ongoing professional development.' },
-  { icon: <Heart size={18} />, title: "Women's Health Specialist", body: "Specialised postgraduate training in women's hormonal and reproductive health." },
-];
 
-const values = [
-  { title: 'Root Cause Focus', description: 'Every symptom is a message. Teagan looks beyond the surface to identify and address the underlying drivers of your health concerns.' },
-  { title: 'Evidence-Based Approach', description: 'Naturopathic nutrition grounded in current scientific research, combined with traditional healing wisdom and clinical expertise.' },
-  { title: 'Personalised Protocols', description: 'No two bodies are the same. Your nutrition plan is crafted specifically for your unique biochemistry, lifestyle, and health goals.' },
-  { title: 'Whole-Body Healing', description: 'Physical, emotional, and lifestyle factors all influence your wellbeing. Teagan considers the whole person, not just isolated symptoms.' },
-];
+
+
 
 export default function About() {
+  const { copy, ordered } = usePageContent('About');
+  const qualifications = ordered("qualifications", [
+    { icon: <Award size={18} />, title: copy("qualifications Text 1"), body: copy("qualifications Text 2") },
+    { icon: <BookOpen size={18} />, title: copy("qualifications Text 3"), body: copy("qualifications Text 4") },
+    { icon: <Leaf size={18} />, title: copy("qualifications Text 5"), body: copy("qualifications Text 6") },
+    { icon: <Heart size={18} />, title: copy("qualifications Text 7"), body: copy("qualifications Text 8") }
+  ]);
+  const values = ordered("values", [
+    { title: copy("values Text 1"), description: copy("values Text 2") },
+    { title: copy("values Text 3"), description: copy("values Text 4") },
+    { title: copy("values Text 5"), description: copy("values Text 6") },
+    { title: copy("values Text 7"), description: copy("values Text 8") }
+  ]);
   return (
     <div className="pt-28 lg:pt-36 overflow-x-hidden" style={{ background: '#FAF8F3' }}>
       <SEO
@@ -46,12 +50,12 @@ export default function About() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-15" style={{ background: 'radial-gradient(ellipse, #A999C2 0%, transparent 70%)' }} />
         </div>
         <div className="relative z-10 max-w-3xl mx-auto">
-          <p className="section-tag">About</p>
+          <p className="section-tag">{copy("Section 1 p 1")}</p>
           <h1 className="section-title mb-5">
-            Meet Teagan — Naturopathic Nutritionist
+            {copy("Section 1 h1 2")}
           </h1>
           <p className="section-subtitle">
-            A passionate advocate for women's health, Teagan combines science and compassion to support your healing journey.
+            {copy("Section 1 p 3")}
           </p>
         </div>
       </section>
@@ -63,47 +67,47 @@ export default function About() {
             <div className="relative">
               <div className="rounded-[2.5rem] overflow-hidden shadow-luxury">
                 <img
-                  src="/girl image.webp"
-                  alt="Teagan — Naturopathic Nutritionist"
+                  src={copy("Section 2 Image 1")}
+                  alt={copy("Section 2 alt 2")}
                   className="w-full h-[560px] object-cover"
                 />
               </div>
               {/* Decorative badge */}
               <div className="absolute -bottom-6 -right-4 bg-white rounded-2xl p-5 shadow-luxury">
                 <p className="font-playfair text-3xl font-medium text-sage mb-1">200+</p>
-                <p className="font-montserrat text-xs text-text-secondary">Women Supported</p>
+                <p className="font-montserrat text-xs text-text-secondary">{copy("Section 2 p 3")}</p>
               </div>
               <div className="absolute top-8 -left-4 bg-lilac/15 border border-lilac/25 rounded-2xl p-4 shadow-soft">
-                <p className="font-montserrat text-xs font-semibold text-text-primary">6+ Years</p>
-                <p className="font-montserrat text-xs text-text-secondary">Clinical Experience</p>
+                <p className="font-montserrat text-xs font-semibold text-text-primary">{copy("Section 2 p 4")}</p>
+                <p className="font-montserrat text-xs text-text-secondary">{copy("Section 2 p 5")}</p>
               </div>
             </div>
           </ScrollReveal>
 
           <ScrollReveal delay={150}>
             <div>
-              <p className="section-tag">My Story</p>
+              <p className="section-tag">{copy("Section 2 p 6")}</p>
               <h2 className="font-playfair text-3xl md:text-4xl font-medium text-text-primary mb-6 leading-tight">
-                From Personal Struggle<br />
-                <em className="not-italic text-sage">To Purposeful Practice</em>
+                {copy("Section 2 h2 7")}<br />
+                <em className="not-italic text-sage">{copy("Section 2 em 8")}</em>
               </h2>
               <div className="space-y-5 font-montserrat text-base text-text-secondary leading-[1.85]">
                 <p>
-                  My journey into naturopathic nutrition began with my own struggle with cystic acne, PMS, and feeling disconnected from my body. For years, I tried to understand my persistent breakouts and hormonal symptoms, often feeling like I was being offered quick fixes rather than answers. It was through my own experience that I discovered the powerful connection between nutrition, hormones, gut health, and skin — and began to understand just how much our health can influence the way we feel in our bodies.
+                  {copy("Section 2 p 9")}
                 </p>
                 <p>
-                  That personal transformation sparked a passion for holistic women’s health and a desire to help other women understand and support their health from the inside out. I went on to complete a Diploma in Nutritional Therapy, where I trained in evidence-based naturopathic nutrition and functional testing.
+                  {copy("Section 2 p 10")}
                 </p>
                 <p>
-                  Today, I work with women across the UK and beyond to support a range of hormone, gut, skin, and nutritional concerns. Whether you're struggling with hormonal acne, PMS, cycle symptoms, digestive issues, low energy, or simply feel that something isn't quite right, my approach is centred around understanding the bigger picture and exploring the underlying factors that may be contributing to your symptoms.
+                  {copy("Section 2 p 11")}
                 </p>
                 <p>
-                  I combine my clinical expertise with genuine empathy and my own lived experience to help you better understand your body, support your health, and feel more like yourself again.
+                  {copy("Section 2 p 12")}
                 </p>
               </div>
               <div className="mt-8">
                 <Link to="/booking" className="btn-primary">
-                  Work With Teagan <ArrowRight size={15} />
+                  {copy("Section 2 Link 13")} <ArrowRight size={15} />
                 </Link>
               </div>
             </div>
@@ -116,10 +120,10 @@ export default function About() {
         <div className="max-w-7xl mx-auto">
           <ScrollReveal>
             <div className="text-center mb-14">
-              <p className="section-tag">Credentials</p>
+              <p className="section-tag">{copy("Section 3 p 1")}</p>
               <h2 className="section-title">
-                Qualifications &<br />
-                <em className="not-italic text-sage">Certifications</em>
+                {copy("Section 3 h2 2")}<br />
+                <em className="not-italic text-sage">{copy("Section 3 em 3")}</em>
               </h2>
             </div>
           </ScrollReveal>
@@ -145,10 +149,10 @@ export default function About() {
         <div className="max-w-7xl mx-auto">
           <ScrollReveal>
             <div className="text-center mb-14">
-              <p className="section-tag">Philosophy</p>
+              <p className="section-tag">{copy("Section 4 p 1")}</p>
               <h2 className="section-title">
-                The Principles That Guide<br />
-                <em className="not-italic text-sage">Every Consultation</em>
+                {copy("Section 4 h2 2")}<br />
+                <em className="not-italic text-sage">{copy("Section 4 em 3")}</em>
               </h2>
             </div>
           </ScrollReveal>
@@ -176,21 +180,21 @@ export default function About() {
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
           <ScrollReveal>
             <div>
-              <p className="section-tag">Online Consultations</p>
+              <p className="section-tag">{copy("Section 5 p 1")}</p>
               <h2 className="font-playfair text-3xl md:text-4xl font-medium text-text-primary mb-6 leading-tight">
-                World-Class Care,<br />
-                <em className="not-italic text-sage">From Your Home</em>
+                {copy("Section 5 h2 2")}<br />
+                <em className="not-italic text-sage">{copy("Section 5 em 3")}</em>
               </h2>
               <p className="font-montserrat text-base text-text-secondary leading-[1.85] mb-6">
-                Teagan's telehealth consultations deliver the same depth of personalised care as in-person appointments. Using a secure video platform, you'll receive a thorough health assessment, personalised nutrition plan, and ongoing support — from wherever you are.
+                {copy("Section 5 p 4")}
               </p>
               <ul className="space-y-4 mb-8">
                 {[
-                  'Secure, private video consultations',
-                  'Detailed health history review',
-                  'Personalised written nutrition plan',
-                  'Supplement and lifestyle recommendations',
-                  'Follow-up support via messaging',
+                  copy("Details Text 53"),
+                  copy("Details Text 54"),
+                  copy("Details Text 55"),
+                  copy("Details Text 56"),
+                  copy("Details Text 57"),
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-3">
                     <div className="w-2 h-2 rounded-full bg-sage flex-shrink-0" />
@@ -199,7 +203,7 @@ export default function About() {
                 ))}
               </ul>
               <Link to="/booking" className="btn-primary">
-                Book a Consultation <ArrowRight size={15} />
+                {copy("Section 5 Link 5")} <ArrowRight size={15} />
               </Link>
             </div>
           </ScrollReveal>
@@ -207,8 +211,8 @@ export default function About() {
           <ScrollReveal delay={150}>
             <div className="rounded-[2.5rem] overflow-hidden shadow-luxury">
               <img
-                src="https://images.pexels.com/photos/4498605/pexels-photo-4498605.jpeg?auto=compress&cs=tinysrgb&w=700"
-                alt="Online wellness consultation"
+                src={copy("Section 5 Image 6")}
+                alt={copy("Section 5 alt 7")}
                 className="w-full h-[480px] object-cover"
                 loading="lazy"
               />
@@ -222,15 +226,15 @@ export default function About() {
         <div className="max-w-3xl mx-auto text-center">
           <ScrollReveal>
             <div className="bg-sage/10 border border-sage/20 rounded-[2.5rem] p-12">
-              <p className="section-tag">Mission</p>
+              <p className="section-tag">{copy("Section 6 p 1")}</p>
               <blockquote className="font-playfair text-2xl md:text-3xl font-medium text-text-primary leading-relaxed mb-8 italic">
-                "To empower every woman to understand her body, nourish herself intentionally, and live with the vibrant energy and hormonal harmony she deserves."
+                {copy("Section 6 blockquote 2")}
               </blockquote>
-              <p className="font-montserrat text-sm text-text-secondary mb-2">— Teagan</p>
-              <p className="font-montserrat text-xs text-sage uppercase tracking-widest">Naturopathic Nutritionist</p>
+              <p className="font-montserrat text-sm text-text-secondary mb-2">{copy("Section 6 p 3")}</p>
+              <p className="font-montserrat text-xs text-sage uppercase tracking-widest">{copy("Section 6 p 4")}</p>
               <div className="mt-10">
                 <Link to="/booking" className="btn-primary">
-                  Begin Your Healing Journey <ArrowRight size={15} />
+                  {copy("Section 6 Link 5")} <ArrowRight size={15} />
                 </Link>
               </div>
             </div>

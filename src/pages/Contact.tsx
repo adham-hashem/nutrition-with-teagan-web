@@ -1,3 +1,4 @@
+import { usePageContent } from '../lib/content';
 import { useState } from 'react';
 import { Link } from '../router';
 import { Mail, Instagram, ArrowRight, CheckCircle2, Send, Loader2, Facebook } from 'lucide-react';
@@ -19,6 +20,8 @@ const PinterestIcon = ({ size = 20, className = "" }: { size?: number; className
 
 
 export default function Contact() {
+  const { copy } = usePageContent('Contact');
+
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -82,13 +85,13 @@ export default function Contact() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full opacity-15" style={{ background: 'radial-gradient(ellipse, #A999C2 0%, transparent 70%)' }} />
         </div>
         <div className="relative z-10 max-w-3xl mx-auto">
-          <p className="section-tag">Get in Touch</p>
+          <p className="section-tag">{copy("Section 1 p 1")}</p>
           <h1 className="section-title mb-5">
-            Let's Start Your<br />
-            <em className="not-italic text-sage">Wellness Journey</em>
+            {copy("Section 1 h1 2")}<br />
+            <em className="not-italic text-sage">{copy("Section 1 em 3")}</em>
           </h1>
           <p className="section-subtitle">
-            Have questions? We'd love to hear from you. Reach out and we'll respond within 24–48 business hours.
+            {copy("Section 1 p 4")}
           </p>
         </div>
       </section>
@@ -99,7 +102,7 @@ export default function Contact() {
           {/* Left Info */}
           <ScrollReveal>
             <div>
-              <h2 className="font-playfair text-2xl font-medium text-text-primary mb-7">Ways to Connect</h2>
+              <h2 className="font-playfair text-2xl font-medium text-text-primary mb-7">{copy("Section 2 h2 1")}</h2>
 
               <div className="space-y-5 mb-12">
                 <a
@@ -110,8 +113,8 @@ export default function Contact() {
                     <Mail size={20} className="text-sage" />
                   </div>
                   <div>
-                    <p className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-light mb-1">Email</p>
-                    <p className="font-montserrat text-sm font-medium text-text-primary">NutritionwithTeagan@outlook.com</p>
+                    <p className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-light mb-1">{copy("Section 2 p 2")}</p>
+                    <p className="font-montserrat text-sm font-medium text-text-primary">{copy("Section 2 p 3")}</p>
                   </div>
                 </a>
 
@@ -125,8 +128,8 @@ export default function Contact() {
                     <Instagram size={20} className="text-lilac-dark" />
                   </div>
                   <div>
-                    <p className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-light mb-1">Instagram</p>
-                    <p className="font-montserrat text-sm font-medium text-text-primary">@nutritionwithteagan</p>
+                    <p className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-light mb-1">{copy("Section 2 p 4")}</p>
+                    <p className="font-montserrat text-sm font-medium text-text-primary">{copy("Section 2 p 5")}</p>
                   </div>
                 </a>
 
@@ -140,8 +143,8 @@ export default function Contact() {
                     <Facebook size={20} className="text-blue-600" />
                   </div>
                   <div>
-                    <p className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-light mb-1">Facebook</p>
-                    <p className="font-montserrat text-sm font-medium text-text-primary">Nutrition with Teagan</p>
+                    <p className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-light mb-1">{copy("Section 2 p 6")}</p>
+                    <p className="font-montserrat text-sm font-medium text-text-primary">{copy("Section 2 p 7")}</p>
                   </div>
                 </a>
 
@@ -155,20 +158,20 @@ export default function Contact() {
                     <PinterestIcon size={20} className="text-red-600" />
                   </div>
                   <div>
-                    <p className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-light mb-1">Pinterest</p>
-                    <p className="font-montserrat text-sm font-medium text-text-primary">Nutrition with Teagan</p>
+                    <p className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-light mb-1">{copy("Section 2 p 8")}</p>
+                    <p className="font-montserrat text-sm font-medium text-text-primary">{copy("Section 2 p 9")}</p>
                   </div>
                 </a>
               </div>
 
               {/* Response time */}
               <div className="bg-sage/8 border border-sage/20 rounded-2xl p-7 mb-12" style={{ background: 'rgba(178,190,168,0.08)' }}>
-                <h4 className="font-playfair text-lg font-medium text-text-primary mb-3">Response Times</h4>
+                <h4 className="font-playfair text-lg font-medium text-text-primary mb-3">{copy("Section 2 h4 10")}</h4>
                 <ul className="space-y-2">
                   {[
-                    'General enquiries: 24–48 business hours',
-                    'Booking questions: Same business day',
-                    'Client portal messages: Within 24 hours',
+                    copy("Details Text 34"),
+                    copy("Details Text 35"),
+                    copy("Details Text 36"),
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <CheckCircle2 size={14} className="text-sage flex-shrink-0 mt-0.5" />
@@ -188,49 +191,49 @@ export default function Contact() {
                   <div className="w-16 h-16 rounded-full bg-sage/15 flex items-center justify-center mb-6">
                     <CheckCircle2 size={30} className="text-sage" />
                   </div>
-                  <h3 className="font-playfair text-2xl font-medium text-text-primary mb-3">Message Sent!</h3>
+                  <h3 className="font-playfair text-2xl font-medium text-text-primary mb-3">{copy("Section 2 h3 11")}</h3>
                   <p className="font-montserrat text-sm text-text-secondary mb-8 max-w-xs">
-                    Thank you for reaching out. Teagan's team will respond within 24–48 business hours.
+                    {copy("Section 2 p 12")}
                   </p>
                   <Link to="/booking" className="btn-primary text-xs px-7 py-3.5">
-                    Book a Consultation <ArrowRight size={14} />
+                    {copy("Section 2 Link 13")} <ArrowRight size={14} />
                   </Link>
                 </div>
               ) : (
                 <>
-                  <h3 className="font-playfair text-2xl font-medium text-text-primary mb-7">Send a Message</h3>
+                  <h3 className="font-playfair text-2xl font-medium text-text-primary mb-7">{copy("Section 2 h3 14")}</h3>
                   <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
                       <label className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-secondary block mb-2">
-                        Full Name *
+                        {copy("Section 2 label 15")}
                       </label>
                       <input
                         type="text"
                         required
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        placeholder="Your full name"
+                        placeholder={copy("Section 2 placeholder 16")}
                         className="w-full px-5 py-3.5 rounded-2xl border border-sage/25 bg-cream-DEFAULT font-montserrat text-sm text-text-primary placeholder:text-text-light focus:outline-none focus:ring-2 focus:ring-sage/30 transition"
                         style={{ background: '#FAF8F3' }}
                       />
                     </div>
                     <div>
                       <label className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-secondary block mb-2">
-                        Email Address *
+                        {copy("Section 2 label 17")}
                       </label>
                       <input
                         type="email"
                         required
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        placeholder="hello@example.com"
+                        placeholder={copy("Section 2 placeholder 18")}
                         className="w-full px-5 py-3.5 rounded-2xl border border-sage/25 bg-cream-DEFAULT font-montserrat text-sm text-text-primary placeholder:text-text-light focus:outline-none focus:ring-2 focus:ring-sage/30 transition"
                         style={{ background: '#FAF8F3' }}
                       />
                     </div>
                     <div>
                       <label className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-secondary block mb-2">
-                        Subject
+                        {copy("Section 2 label 19")}
                       </label>
                       <select
                         value={form.subject}
@@ -238,23 +241,23 @@ export default function Contact() {
                         className="w-full px-5 py-3.5 rounded-2xl border border-sage/25 bg-cream-DEFAULT font-montserrat text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-sage/30 transition appearance-none"
                         style={{ background: '#FAF8F3' }}
                       >
-                        <option value="">Select a topic</option>
-                        <option>General Enquiry</option>
-                        <option>Booking Question</option>
-                        <option>Programme Information</option>
-                        <option>Health Question</option>
-                        <option>Other</option>
+                        <option value="">{copy("Section 2 option 20")}</option>
+                        <option>{copy("Section 2 option 21")}</option>
+                        <option>{copy("Section 2 option 22")}</option>
+                        <option>{copy("Section 2 option 23")}</option>
+                        <option>{copy("Section 2 option 24")}</option>
+                        <option>{copy("Section 2 option 25")}</option>
                       </select>
                     </div>
                     <div>
                       <label className="font-montserrat text-xs font-semibold uppercase tracking-wider text-text-secondary block mb-2">
-                        Message *
+                        {copy("Section 2 label 26")}
                       </label>
                       <textarea
                         required
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        placeholder="Tell us how we can help..."
+                        placeholder={copy("Section 2 placeholder 27")}
                         rows={5}
                         className="w-full px-5 py-4 rounded-2xl border border-sage/25 bg-cream-DEFAULT font-montserrat text-sm text-text-primary placeholder:text-text-light focus:outline-none focus:ring-2 focus:ring-sage/30 transition resize-none"
                         style={{ background: '#FAF8F3' }}
@@ -267,9 +270,9 @@ export default function Contact() {
 
                     <button type="submit" disabled={loading} className="btn-primary w-full justify-center disabled:opacity-50">
                       {loading ? (
-                        <>Sending... <Loader2 size={15} className="animate-spin" /></>
+                        <>{copy("Section 2 Text 28")} <Loader2 size={15} className="animate-spin" /></>
                       ) : (
-                        <>Send Message <Send size={15} /></>
+                        <>{copy("Section 2 Text 29")} <Send size={15} /></>
                       )}
                     </button>
                   </form>

@@ -30,6 +30,9 @@ interface Booking {
   programme_id: string | null;
   scheduled_at: string;
   duration_minutes: number;
+  original_price?: number;
+  final_price?: number;
+  service_id?: string;
   status: 'pending' | 'pending_payment' | 'confirmed' | 'completed' | 'cancelled' | 'no-show';
   notes: string | null;
   created_at: string;
@@ -360,7 +363,7 @@ export default function BookingsPage() {
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-montserrat text-xs font-medium ${statusConfig[booking.status].color}`}
                         >
                           <StatusIcon className="w-3.5 h-3.5" />
-                          {booking.status}
+                          {booking.status === 'confirmed' && booking.service_id && booking.original_price === 0 && booking.final_price === 0 ? 'Confirmed (Free)' : booking.status}
                         </span>
                       </td>
                       <td className="px-6 py-4">
